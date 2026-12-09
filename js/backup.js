@@ -11,7 +11,7 @@
   'use strict';
 
   const KD = window.KD;
-  const SECTIONS = ['movies', 'photos', 'tasks', 'ideas', 'events'];
+  const SECTIONS = ['movies', 'photos', 'selfies', 'tasks', 'ideas', 'events'];
   const KEY_LAST = 'kinokoleso:lastBackup';
   const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 

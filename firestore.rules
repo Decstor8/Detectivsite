@@ -48,6 +48,19 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
     }
 
+    // Кадры дня (селфи с камеры, сжатые, хранятся прямо в базе)
+    match /rooms/{room}/selfies/{selfieId} {
+      allow read, delete: if validRoom(room);
+
+      allow create: if validRoom(room)
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 1000000;
+
+      // Менять можно только подпись
+      allow update: if validRoom(room)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
+    }
+
     // Кто в сети, задания, награды, календарь, сердце
     match /rooms/{room}/{section}/{docId} {
       allow read, write: if validRoom(room)

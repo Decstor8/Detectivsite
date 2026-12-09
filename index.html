@@ -120,6 +120,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M10.2 12.4 8.8 20h6.4l-1.4-7.6"/></svg>
           <span>Тайный уголок</span>
         </a>
+        <a class="nav-link" href="#/frame" data-route="frame">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          <span>Кадр дня</span>
+        </a>
         <a class="nav-link" href="#/us" data-route="us">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6.5 16.8 3.5 13.6 3.5 9.9A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 2.3c0 3.7-3 6.9-8.5 10.6z"/></svg>
           <span>Для нас</span>
@@ -209,6 +213,7 @@
           <p id="weekLabel" class="block-note"></p>
         </div>
         <p class="block-lead">Кто первым нажал «Беру» и потом «Выполнено», тот получает очки. Каждый понедельник задания новые.</p>
+        <div id="selfieDailyCard" class="selfie-card-wrap"></div>
         <ul id="weekTasks" class="task-grid"></ul>
       </section>
 
@@ -274,6 +279,23 @@
             <ul id="upcomingList" class="upcoming-list"></ul>
           </div>
         </div>
+      </section>
+    </section>
+
+    <!-- ===== КАДР ДНЯ ===== -->
+    <section class="page page-frame" id="page-frame" data-page="frame" aria-labelledby="frameTitle" hidden>
+      <header class="frame-hero">
+        <h1 id="frameTitle" class="page-title">Кадр дня</h1>
+        <p class="page-lead">Раз в день снимайте общий кадр прямо с камеры. Он ложится на нашу плёнку по дням, а за первый кадр дня каждому капают очки.</p>
+        <div class="corner-actions">
+          <button type="button" id="selfieOpenBtn" class="btn btn-primary">Снять кадр дня</button>
+          <span id="frameStatus" class="photo-status" aria-live="polite"></span>
+        </div>
+      </header>
+
+      <section class="reel-wrap" aria-label="Наша плёнка">
+        <p id="reelEmpty" class="photo-empty">Плёнка пока пустая. Снимите первый кадр — и он появится здесь.</p>
+        <div id="reel" class="reel"></div>
       </section>
     </section>
 
@@ -364,6 +386,46 @@
     </div>
   </dialog>
 
+  <!-- ОКНО: КАМЕРА -->
+  <dialog id="camDialog" class="dialog cam-dialog">
+    <h2 class="dialog-title">Кадр дня</h2>
+    <div id="camStage" class="cam-stage">
+      <video id="camVideo" class="cam-video" playsinline muted></video>
+      <img id="camPreview" class="cam-preview" alt="Снятый кадр" hidden>
+      <button type="button" id="flipBtn" class="cam-flip" aria-label="Другая камера">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1-2h4M20 17h-3l-1 2h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 8a4 4 0 0 1 4 4M12 16a4 4 0 0 1-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <canvas id="camCanvas" hidden></canvas>
+    </div>
+    <p id="camError" class="form-error" role="alert" hidden></p>
+    <input id="camCaption" class="input" maxlength="80" placeholder="Подпись к кадру (необязательно)" aria-label="Подпись к кадру">
+    <div class="cam-controls">
+      <button type="button" id="shutterBtn" class="shutter" aria-label="Снять кадр"><span></span></button>
+      <button type="button" id="retakeBtn" class="btn btn-ghost" hidden>Переснять</button>
+      <button type="button" id="camSaveBtn" class="btn btn-primary" hidden>Сохранить кадр</button>
+    </div>
+    <div class="cam-foot">
+      <label class="text-link file-link">
+        <input type="file" id="selfieFallback" accept="image/*" capture="user">
+        Не работает камера? Снять обычным фото
+      </label>
+      <button type="button" id="camClose" class="text-link">Закрыть</button>
+    </div>
+  </dialog>
+
+  <!-- ОКНО: КАДР КРУПНО -->
+  <dialog id="selfieDialog" class="dialog photo-dialog">
+    <div class="photo-big-frame frame-big">
+      <img id="selfieBig" alt="Наш кадр">
+      <input id="selfieCaption" class="photo-caption-input" maxlength="80" placeholder="Подпись к кадру" aria-label="Подпись к кадру">
+    </div>
+    <p id="selfieMeta" class="photo-meta"></p>
+    <div class="actions actions-row">
+      <button type="button" id="selfieClose" class="btn btn-primary">Закрыть</button>
+      <button type="button" id="selfieDelete" class="btn btn-ghost btn-danger">Удалить кадр</button>
+    </div>
+  </dialog>
+
   <!-- ОКНО: НАСТРОЙКИ -->
   <dialog id="settingsDialog" class="dialog">
     <form id="settingsForm" class="settings" novalidate>
@@ -393,6 +455,11 @@
       <label class="check">
         <input type="checkbox" id="soundToggle">
         <span>Щелчки при вращении колеса</span>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" id="notifyToggle">
+        <span>Напоминать о кадре дня при заходе на сайт</span>
       </label>
 
       <div class="field backup-box">
@@ -434,6 +501,7 @@
   <script src="js/kino.js"></script>
   <script src="js/corner.js"></script>
   <script src="js/us.js"></script>
+  <script src="js/frame.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

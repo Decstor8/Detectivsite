@@ -43,7 +43,8 @@
     eventTitle: $('#eventTitle'),
     eventTime: $('#eventTime'),
     eventNote: $('#eventNote'),
-    upcomingList: $('#upcomingList')
+    upcomingList: $('#upcomingList'),
+    selfieCard: $('#selfieDailyCard')
   };
 
   let store = null;
@@ -79,6 +80,7 @@
       renderCalendar();
     }, KD.app.onStoreError));
     renderTasks();
+    renderSelfieCard();
     renderScore();
     renderIdeas();
     renderCalendar();
@@ -381,12 +383,16 @@
 
   /* =================== Очки =================== */
 
+  // Данные о кадрах дня приходят из раздела «Кадр дня» (js/frame.js)
+  let selfie = { earned: { sherlock: 0, watson: 0 }, entries: [], todayByRole: {}, points: 15 };
+
   function scores() {
     const s = {};
     KD.ROLE_IDS.forEach((r) => { s[r] = { earned: 0, spent: 0 }; });
     tk.list.forEach((t) => {
       if (t.doneAt && s[t.takenBy]) s[t.takenBy].earned += Number(t.points) || 0;
     });
+    KD.ROLE_IDS.forEach((r) => { s[r].earned += Number(selfie.earned[r]) || 0; });
     ideas.list.forEach((i) => {
       if (i.boughtBy && s[i.boughtBy]) s[i.boughtBy].spent += Number(i.price) || 0;
     });
@@ -409,19 +415,52 @@
     });
     el.scoreBoard.replaceChildren(frag);
 
-    const done = tk.list.filter((t) => t.doneAt).sort((a, b) => b.doneAt - a.doneAt);
+    // Выполненные задания недели вместе с кадрами дня, новые сверху
+    const done = tk.list
+      .filter((t) => t.doneAt)
+      .map((t) => ({ points: t.points, text: t.text, by: t.takenBy, at: t.doneAt }))
+      .concat(selfie.entries || [])
+      .sort((a, b) => (b.at || 0) - (a.at || 0));
     const list = document.createDocumentFragment();
-    if (!done.length) list.append(make('li', 'empty-note', 'Пока ни одного выполненного задания. Возьмите задание недели выше.'));
+    if (!done.length) list.append(make('li', 'empty-note', 'Пока ничего не выполнено. Возьмите задание недели выше или снимите кадр дня.'));
     done.forEach((t) => {
       const li = make('li', 'done-item');
       li.append(
         make('span', 'done-points', '+' + t.points),
         make('span', 'done-text', t.text),
-        make('span', 'done-meta', KD.roleName(t.takenBy) + ', ' + KD.formatDay(t.doneAt))
+        make('span', 'done-meta', KD.roleName(t.by) + (t.at ? ', ' + KD.formatDay(t.at) : ''))
       );
       list.append(li);
     });
     el.doneList.replaceChildren(list);
+  }
+
+  // Карточка «Кадр дня» над заданиями недели: кто сегодня снял, кто ещё нет
+  function renderSelfieCard() {
+    if (!el.selfieCard) return;
+    const card = make('div', 'selfie-task');
+    const head = make('div', 'task-head');
+    head.append(make('span', 'task-points', '+' + selfie.points), make('p', 'task-text', 'Кадр дня — сделайте общее селфи'));
+    card.append(head);
+
+    const row = make('div', 'selfie-task-status');
+    KD.ROLE_IDS.forEach((r) => {
+      const ok = selfie.todayByRole && selfie.todayByRole[r];
+      const chip = make('span', 'selfie-chip' + (ok ? ' is-done' : ''));
+      chip.append(make('span', 'selfie-chip-dot', ok ? '✓' : '•'),
+        make('span', null, KD.roleName(r) + (r === me() ? ' (ты)' : '') + (ok ? ': снято' : ': ещё нет')));
+      row.append(chip);
+    });
+    card.append(row);
+
+    const go = make('button', 'btn btn-small btn-ink', (selfie.todayByRole && selfie.todayByRole[me()]) ? 'Снять ещё' : 'Снять кадр дня');
+    go.type = 'button';
+    go.addEventListener('click', () => { location.hash = '#/frame'; });
+    const foot = make('div', 'task-foot');
+    foot.append(go);
+    card.append(foot);
+
+    el.selfieCard.replaceChildren(card);
   }
 
   /* =================== Тайные награды =================== */
@@ -655,13 +694,22 @@
     }
   });
 
+  // Вызывается из раздела «Кадр дня», когда меняются селфи
+  function onSelfieSummary(summary) {
+    selfie = summary;
+    renderSelfieCard();
+    renderScore();
+  }
+
   KD.corner = {
     start,
     stop,
     enter,
     leave,
+    onSelfieSummary,
     renderAll() {
       renderTasks();
+      renderSelfieCard();
       renderScore();
       renderIdeas();
       renderCalendar();

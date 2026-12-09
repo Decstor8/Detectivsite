@@ -54,6 +54,7 @@
     settingsRoom: $('#settingsRoom'),
     copyLinkBtn: $('#copyLinkBtn'),
     soundToggle: $('#soundToggle'),
+    notifyToggle: $('#notifyToggle'),
     peekBox: $('#peekBox'),
     leaveBtn: $('#leaveBtn'),
 
@@ -128,6 +129,7 @@
     KD.kino.start(app.store);
     KD.corner.start(app.store);
     KD.us.start(app.store);
+    KD.frame.start(app.store);
     startPresence();
     checkBackupReminder();
   }
@@ -137,6 +139,7 @@
     KD.kino.stop();
     KD.corner.stop();
     KD.us.stop();
+    KD.frame.stop();
     if (app.store) app.store.disconnect();
     app.store = null;
   }
@@ -146,6 +149,7 @@
   function routeFromHash() {
     if (location.hash === '#/corner') return 'corner';
     if (location.hash === '#/us') return 'us';
+    if (location.hash === '#/frame') return 'frame';
     return 'kino';
   }
 
@@ -249,6 +253,8 @@
     $$('input[name="settingsRole"]', el.settingsForm).forEach((r) => { r.checked = r.value === app.role; });
     el.settingsRoom.textContent = app.room;
     el.soundToggle.checked = KD.sound.enabled;
+    el.notifyToggle.checked = 'Notification' in window && Notification.permission === 'granted' && saved.get('kinokoleso:notify') === 'on';
+    el.notifyToggle.disabled = !('Notification' in window) || Notification.permission === 'denied';
     el.peekBox.open = false;
     el.copyLinkBtn.textContent = 'Скопировать ссылку для второго';
     bk.info.textContent = backupInfoText();
@@ -271,6 +277,13 @@
     const picked = $('input[name="settingsRole"]:checked', el.settingsForm);
     KD.sound.enabled = el.soundToggle.checked;
     saved.set(KEYS.sound, KD.sound.enabled ? 'on' : 'off');
+
+    if (el.notifyToggle.checked && 'Notification' in window) {
+      saved.set('kinokoleso:notify', 'on');
+      if (Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+    } else {
+      saved.set('kinokoleso:notify', 'off');
+    }
 
     if (picked && picked.value !== app.role) {
       app.role = picked.value;
