@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Правила для сайта «Кинодетектив», версия 3 (с восстановлением из копии).
+// Скопируйте этот файл целиком в Firebase → Firestore → Rules → Publish.
+//
+// Всё хранится по пути rooms/{код пары}/... Доступ есть только у того,
+// кто знает код пары (от 12 символов). Список всех пар посмотреть нельзя.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validRoom(room) {
+      return room.matches('^[A-Za-z0-9_-]{12,64}$');
+    }
+
+    // Фильмы
+    match /rooms/{room}/movies/{movieId} {
+      allow read, delete: if validRoom(room);
+
+      // Новый фильм или фильм, восстановленный из резервной копии
+      allow create: if validRoom(room)
+        && request.resource.data.keys().hasOnly(['title', 'addedBy', 'addedAt', 'status', 'watchedAt', 'info', 'ratings'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.addedBy is string
+        && request.resource.data.addedBy.size() > 0
+        && request.resource.data.addedBy.size() <= 30
+        && request.resource.data.addedAt is timestamp
+        && request.resource.data.status in ['pool', 'watched'];
+
+      // Можно менять статус, дату просмотра, афишу и оценки
+      allow update: if validRoom(room)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'watchedAt', 'info', 'ratings'])
+        && request.resource.data.status in ['pool', 'watched'];
+    }
+
+    // Фотографии (сжатые, хранятся прямо в базе)
+    match /rooms/{room}/photos/{photoId} {
+      allow read, delete: if validRoom(room);
+
+      allow create: if validRoom(room)
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 1000000;
+
+      // Менять можно только подпись
+      allow update: if validRoom(room)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
+    }
+
+    // Кто в сети, задания, награды, календарь, сердце
+    match /rooms/{room}/{section}/{docId} {
+      allow read, write: if validRoom(room)
+        && section in ['members', 'tasks', 'ideas', 'events', 'state'];
+    }
+  }
+}
