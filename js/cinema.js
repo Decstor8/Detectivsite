@@ -191,7 +191,7 @@
       if (!ytPlayer) {
         ytCreating = true;
         ytReady = false;
-        armWatchdog('YouTube не ответил за 15 секунд. Возможно, медленный интернет или YouTube недоступен в этой сети.');
+        armWatchdog('YouTube не ответил за 30 секунд. Возможно, медленный интернет или YouTube недоступен в этой сети.');
         ytPlayer = await KD.youtube.createPlayer(el.player, now.src, {
           onReady: () => {
             ytCreating = false;
@@ -233,7 +233,7 @@
         destroyYt();
         showFail(message, current);
       }
-    }, 15000);
+    }, 30000);
   }
 
   function disarmWatchdog() { clearTimeout(ytWatchdog); ytWatchdog = null; }
@@ -355,12 +355,36 @@
 
   /* ---------- Экран загрузки и ошибки ---------- */
 
+  let slowTimer = null;
+
   function showLoading(text) {
     el.loadingText.textContent = text || 'Загружаем…';
+    el.loading.querySelectorAll('.slow-actions').forEach((n) => n.remove());
     el.loading.hidden = false;
+    clearTimeout(slowTimer);
+    const snap = current;
+    // Если грузится долго — сразу даём запасные кнопки, не заставляя ждать
+    slowTimer = setTimeout(() => {
+      if (el.loading.hidden || current !== snap || !current) return;
+      const link = originalLink(current);
+      if (!link) return;
+      el.loadingText.textContent = 'Долго грузится? Можно так:';
+      const row = make('div', 'slow-actions');
+      const open = make('a', 'btn btn-ghost btn-small', current.kind === 'youtube' ? 'Открыть на YouTube' : 'Открыть ссылку');
+      open.href = link; open.target = '_blank'; open.rel = 'noopener';
+      const sync = make('button', 'btn btn-primary btn-small', 'Смотреть синхронно по ссылке');
+      sync.type = 'button';
+      sync.addEventListener('click', () => broadcast({ kind: 'external', src: link, title: current.title || hostOf(link), state: 'paused', time: 0 }));
+      row.append(sync, open);
+      el.loading.append(row);
+    }, 7000);
   }
 
-  function hideLoading() { el.loading.hidden = true; }
+  function hideLoading() {
+    clearTimeout(slowTimer);
+    el.loading.hidden = true;
+    el.loading.querySelectorAll('.slow-actions').forEach((n) => n.remove());
+  }
 
   function hideFail() { el.fail.hidden = true; el.fail.replaceChildren(); }
 

@@ -346,7 +346,7 @@
       float cup = mix(0.07, 0.2, open) * len;
       r -= cup * v * v * (1.0 - 0.5 * open * f);
       y += open * cup * 0.9 * v * v * u;
-      float ruffle = open * (0.05 + 0.07 * f) * len * u * u * sin(v * 7.0 + th0 * 5.0 + u * 4.0);
+      float ruffle = open * (0.02 + 0.03 * f) * len * u * u * sin(v * 3.0 + th0 * 5.0 + u * 3.0);
       y += ruffle;
       r += ruffle * 0.5;
       y -= open * f * f * 0.08 * len * u * u * u;
@@ -360,7 +360,7 @@
     const host = el.canvas;
     const small = window.innerWidth < 760 || window.matchMedia('(pointer: coarse)').matches;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x050409, 1);
     host.replaceChildren(renderer.domElement);
 
@@ -375,15 +375,16 @@
     const uniforms = { uTime: { value: 0 }, uOpen: { value: 0 }, uAtlas: { value: null } };
 
     /* ---- Атлас фраз для слов на лепестках ---- */
-    const ATLAS_W = 2048;
-    const CELL_H = 52;
-    const FONT = '600 36px Georgia, "Times New Roman", "Noto Serif", serif';
+    // Крупный атлас: буквы остаются чёткими даже вблизи
+    const ATLAS_W = 4096;
+    const CELL_H = 92;
+    const FONT = '600 66px Georgia, "Times New Roman", "Noto Serif", serif';
     const meas = document.createElement('canvas').getContext('2d');
     meas.font = FONT;
     const cells = [];
     let cx = 0, cy = 0;
     LOVE.forEach(([, text]) => {
-      const w = Math.ceil(meas.measureText(text).width) + 16;
+      const w = Math.ceil(meas.measureText(text).width) + 24;
       if (cx + w > ATLAS_W) { cx = 0; cy += CELL_H; }
       cells.push({ x: cx, y: cy, w });
       cx += w;
@@ -396,10 +397,10 @@
     actx.font = FONT;
     actx.fillStyle = '#fff';
     actx.textBaseline = 'middle';
-    LOVE.forEach(([, text], i) => actx.fillText(text, cells[i].x + 8, cells[i].y + CELL_H / 2 + 2));
+    LOVE.forEach(([, text], i) => actx.fillText(text, cells[i].x + 12, cells[i].y + CELL_H / 2 + 3));
     const atlasTex = new THREE.CanvasTexture(atlas);
     atlasTex.minFilter = THREE.LinearMipmapLinearFilter;
-    atlasTex.anisotropy = 4;
+    atlasTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     uniforms.uAtlas.value = atlasTex;
 
     /* ---- Лепестки ---- */
@@ -484,16 +485,14 @@
           vec3 N = normalize(vN);
           vec3 V = normalize(cameraPosition - vW);
           float ndv = abs(dot(N, V));
-          vec3 deep = vec3(0.42, 0.06, 0.2);
-          vec3 light = vec3(0.95, 0.45, 0.66);
-          vec3 col = mix(deep, light, 0.15 + 0.85 * smoothstep(0.0, 1.0, vUv.x));
-          float lambert = 0.55 + 0.45 * abs(dot(N, normalize(vec3(0.4, 1.0, 0.6))));
-          float rim = pow(1.0 - ndv, 2.2);
-          // тонкие прожилки вдоль лепестка
-          float vein = pow(abs(sin(vUv.y * 22.0)), 60.0) * 0.1 * vUv.x;
-          col = col * lambert + rim * vec3(1.0, 0.72, 0.86) * 0.55 + vein;
+          vec3 deep = vec3(0.07, 0.01, 0.03);
+          vec3 light = vec3(0.24, 0.04, 0.11);
+          vec3 col = mix(deep, light, 0.2 + 0.8 * smoothstep(0.0, 1.0, vUv.x));
+          float lambert = 0.8 + 0.2 * abs(dot(N, normalize(vec3(0.4, 1.0, 0.6))));
+          float rim = pow(1.0 - ndv, 2.5);
+          col = col * lambert + rim * vec3(0.3, 0.08, 0.17);
           if (vA < 0.02) discard;
-          gl_FragColor = vec4(col, (0.5 + 0.35 * rim) * vA);
+          gl_FragColor = vec4(col, (0.55 + 0.2 * rim) * vA);
         }
       `
     });
@@ -529,7 +528,7 @@
       fragmentShader: `
         varying float vA;
         varying vec2 vUv;
-        void main() { gl_FragColor = vec4(1.0, 0.78, 0.9, 0.55 * vA * (0.4 + 0.6 * vUv.x)); }
+        void main() { gl_FragColor = vec4(1.0, 0.7, 0.85, 0.22 * vA * vUv.x); }
       `
     });
     const edges = new THREE.LineSegments(edgeGeo, edgeMat);
@@ -547,7 +546,7 @@
       new THREE.Vector3(-0.06, -2.4, 0.04),
       new THREE.Vector3(0, STEM_TOP, 0)
     ]);
-    const stemMat = new THREE.MeshBasicMaterial({ color: 0x23c77d, transparent: true, opacity: 0, depthWrite: true });
+    const stemMat = new THREE.MeshBasicMaterial({ color: 0x0f6b45, transparent: true, opacity: 0, depthWrite: true });
     const stem = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 80, 0.075, 10), stemMat);
     stem.renderOrder = 0;
     root.add(stem);
@@ -560,53 +559,51 @@
 
     /* ---- Листья с фразами (текстура) ---- */
     function leafTexture(rows, opts) {
+      // Лист из одного текста, как в оригинале: без заливки, только строки
+      const W = opts.res || 2048, H = W / 2, k = W / 2048;
       const c = document.createElement('canvas');
-      c.width = 2048; c.height = 1024;
+      c.width = W; c.height = H;
       const g = c.getContext('2d');
-      // форма листа
-      g.beginPath();
-      g.moveTo(40, 512);
-      g.bezierCurveTo(500, 40, 1500, 60, 2010, 512);
-      g.bezierCurveTo(1500, 964, 500, 984, 40, 512);
-      g.closePath();
+      const outline = () => {
+        g.beginPath();
+        g.moveTo(40 * k, H / 2);
+        g.bezierCurveTo(500 * k, 40 * k, 1500 * k, 60 * k, 2010 * k, H / 2);
+        g.bezierCurveTo(1500 * k, H - 60 * k, 500 * k, H - 40 * k, 40 * k, H / 2);
+        g.closePath();
+      };
+      outline();
       g.save();
       g.clip();
-      const grd = g.createLinearGradient(0, 0, 2048, 0);
-      grd.addColorStop(0, 'rgba(20,140,80,0.55)');
-      grd.addColorStop(1, 'rgba(20,110,70,0.3)');
-      g.fillStyle = grd;
-      g.fillRect(0, 0, 2048, 1024);
-      g.strokeStyle = 'rgba(150,255,200,0.35)';
-      g.lineWidth = 6;
-      g.beginPath(); g.moveTo(40, 512); g.lineTo(2010, 512); g.stroke();
       g.textBaseline = 'middle';
       g.textAlign = 'center';
       const marks = {};
-      const rowH = 1024 / rows.length;
+      const rowH = H / rows.length;
+      const size = (opts.size || 96) * k;
+      g.font = size + 'px Georgia, "Times New Roman", "Noto Serif", serif';
+      g.shadowColor = 'rgba(60, 255, 160, 0.35)';
+      g.shadowBlur = 10 * k;
       rows.forEach((row, r) => {
         const y = rowH * (r + 0.5);
-        g.font = (opts.size || 96) + 'px Georgia, "Times New Roman", "Noto Serif", serif';
-        const total = row.reduce((a, t) => a + g.measureText(t).width + 70, 0);
-        let x = 1024 - total / 2;
+        const gap = 60 * k;
+        const total = row.reduce((a2, t) => a2 + g.measureText(t).width + gap, -gap);
+        let x = W / 2 - total / 2;
         row.forEach((t) => {
           const w = g.measureText(t).width;
           const isHero = opts.hero && opts.hero.includes(t);
-          g.fillStyle = isHero ? '#EFFFF6' : 'rgba(140,255,196,0.92)';
+          g.fillStyle = isHero ? '#E6FFF1' : 'rgba(128, 232, 178, 0.95)';
           g.fillText(t, x + w / 2, y);
-          if (isHero) marks[t] = { u: (x + w / 2) / 2048, v: 1 - y / 1024, w: w / 2048 };
-          x += w + 70;
+          if (isHero) marks[t] = { u: (x + w / 2) / W, v: 1 - y / H, w: w / W };
+          x += w + gap;
         });
       });
       g.restore();
-      g.strokeStyle = 'rgba(160,255,210,0.8)';
-      g.lineWidth = 5;
-      g.beginPath();
-      g.moveTo(40, 512);
-      g.bezierCurveTo(500, 40, 1500, 60, 2010, 512);
-      g.bezierCurveTo(1500, 964, 500, 984, 40, 512);
+      g.shadowBlur = 0;
+      outline();
+      g.strokeStyle = 'rgba(140, 240, 190, 0.45)';
+      g.lineWidth = 3 * k;
       g.stroke();
       const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = 8;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       return { tex, marks };
     }
@@ -615,18 +612,20 @@
     const HERO_EN = 'I Love You';
     const HERO_RU = 'Я тебя люблю';
     const heroRows = [
-      pick(['Bengali', 'Hebrew']),
+      pick(['Hebrew', 'Greek', 'Polish']),
+      pick(['Bengali', 'Armenian']),
       ['Mi amas vin', 'Ich liebe dich', 'Te amo'],
       [pick(['Uzbek'])[0], HERO_EN, 'Eu te amo'],
       pick(['Hindi', 'Basque', 'Kyrgyz']),
       ['Volim te', HERO_RU, "T'estimo"],
       pick(['Korean', 'Swahili', 'Turkish']),
-      ['Aloha au iā ʻoe', 'Mahal kita']
+      ['Aloha au iā ʻoe', 'Mahal kita', 'Je t’aime'],
+      pick(['Thai', 'Welsh', 'Latvian'])
     ];
-    const hero = leafTexture(heroRows, { size: 92, hero: [HERO_EN, HERO_RU] });
+    const hero = leafTexture(heroRows, { size: 84, res: small ? 2048 : 4096, hero: [HERO_EN, HERO_RU] });
     const plainRows = [];
-    for (let r = 0; r < 9; r++) plainRows.push([0, 1, 2, 3].map(() => LOVE[Math.floor(rnd() * LOVE.length)][1]));
-    const plain = leafTexture(plainRows, { size: 56 });
+    for (let r = 0; r < 14; r++) plainRows.push([0, 1, 2, 3, 4].map(() => LOVE[Math.floor(rnd() * LOVE.length)][1]));
+    const plain = leafTexture(plainRows, { size: 44, res: 2048 });
 
     function leafMesh(tex, w, h, bend) {
       const geo = new THREE.PlaneGeometry(w, h, 24, 8);
@@ -686,7 +685,7 @@
     const spotRU = heroSpot(HERO_RU);
 
     /* ---- Слова: летят и ложатся на лепестки и стебель ---- */
-    const N = small ? 7000 : 13000;
+    const N = small ? 14000 : 22000;
     const geo = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     geo.index = plane.index;
@@ -706,7 +705,7 @@
       return [r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) - 5, r * Math.sin(ph) * Math.sin(th)];
     }
     function set3(a, i, v) { a[i * 3] = v[0]; a[i * 3 + 1] = v[1]; a[i * 3 + 2] = v[2]; }
-    const pink = [new THREE.Color(0xFF9CC8), new THREE.Color(0xFFD3E6), new THREE.Color(0xFF6FAE)];
+    const pink = [new THREE.Color(0xFF86B4), new THREE.Color(0xFFD0E2), new THREE.Color(0xE05A92)];
     const mint = [new THREE.Color(0x7DFFC0), new THREE.Color(0xC2FFE0)];
     const tmp = new THREE.Color();
 
@@ -727,8 +726,8 @@
     }
     const lang = () => Math.floor(rnd() * LOVE.length);
 
-    const nStem = Math.round(N * 0.1);
-    const nDust = Math.round(N * 0.06);
+    const nStem = Math.round(N * 0.09);
+    const nDust = Math.round(N * 0.04);
     const nPetal = N - nStem - nDust;
     let i = 0;
 
@@ -738,14 +737,14 @@
       const p = stemCurve.getPoint(s);
       const t = stemCurve.getTangent(s);
       const th = rnd() * Math.PI * 2;
-      const off = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(0.085);
+      const off = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(0.082);
       set3(aStart, i, startPos());
       aPet[i * 4] = -1;
       set3(aPos, i, [p.x + off.x, p.y, p.z + off.z]);
       set3(aR, i, [t.x, t.y, t.z]);
       set3(aU, i, [-Math.sin(th), 0, Math.cos(th)]);
       aParams[i * 4 + 3] = 1;
-      setWord(i, lang(), 0.05 + rnd() * 0.02, 0.3 + s * 3.2 + rnd() * 0.7, 2 + rnd() * 3, mint[0], mint[1], rnd() * 0.5);
+      setWord(i, lang(), 0.05 + rnd() * 0.015, 0.3 + s * 3.2 + rnd() * 0.7, 2 + rnd() * 3, mint[0], mint[1], rnd() * 0.5);
     }
 
     // слова на лепестках, по площади лепестка
@@ -757,13 +756,15 @@
       const p = petals[k];
       set3(aStart, i, startPos());
       aPet[i * 4] = p.f; aPet[i * 4 + 1] = p.th; aPet[i * 4 + 2] = p.hw; aPet[i * 4 + 3] = p.ls;
-      const u = 0.06 + 0.92 * Math.pow(rnd(), 0.7);
+      // слова идут строками поперёк лепестка, как в оригинале
+      const ROWS = 20 + Math.round(p.f * 24);
+      const u = Math.min(0.99, 0.05 + (Math.floor(Math.pow(rnd(), 0.8) * ROWS) + 0.5 + (rnd() - 0.5) * 0.5) / ROWS * 0.94);
       aUVw[i * 2] = u;
       aUVw[i * 2 + 1] = (rnd() * 2 - 1) * 0.94;
       aParams[i * 4 + 3] = 1;
       const pc = rnd();
-      setWord(i, lang(), 0.034 + rnd() * 0.02 + p.f * 0.012, p.delay - 1.2 + rnd() * 2.2 + u * 0.6, 2.5 + rnd() * 3.5,
-        pc < 0.12 ? pink[2] : pink[1], new THREE.Color(0xFFFFFF), rnd() * 0.6);
+      setWord(i, lang(), 0.046 + rnd() * 0.012 + p.f * 0.022, p.delay - 1.2 + rnd() * 2.2 + u * 0.6, 2.5 + rnd() * 3.5,
+        pc < 0.25 ? pink[2] : pink[0], pink[1], rnd() * (0.3 + 0.7 * u));
     }
 
     // редкие слова-звёзды вокруг
@@ -833,6 +834,9 @@
           float k = e * orient;
           vec3 R = normalize(mix(camR, wR, k));
           vec3 U = normalize(mix(camU, wU, k));
+          // текст всегда читается, а не зеркально, с какой стороны ни смотри
+          if (dot(R, camR) < 0.0) R = -R;
+          if (dot(U, camU) < -0.2) U = -U;
           float sz = size * mix(1.3, 1.0, e);
           vec3 world = p + R * position.x * sz * aspect + U * position.y * sz;
           vUv = aCell.xy + uv * aCell.zw;
@@ -840,7 +844,7 @@
           vColor = mix(fly, aColor, e);
           float a = smoothstep(0.0, 0.15, t);
           a *= smoothstep(0.25, 1.2, distance(world, cameraPosition));
-          vAlpha = a * mix(0.95, 0.8, e * orient) * (0.85 + 0.15 * sin(uTime * 2.0 + aMisc.y * 3.0));
+          vAlpha = a * mix(0.95, 0.92, e * orient) * (0.85 + 0.15 * sin(uTime * 2.0 + aMisc.y * 3.0));
           gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
         }
       `,
@@ -895,9 +899,9 @@
       const top = V(0, STEM_TOP, 0);
       KEYS = [
         { t: 0, pos: cyl(0.6, 16, -3), target: V(0, -3, 0) },
-        { t: 4.5, pos: cyl(1.2, 11.5, -1.2), target: V(0, -2.2, 0) },
-        { t: 8, pos: cyl(1.7, 7.5, 0.8), target: V(0, -0.4, 0) },
-        { t: 11, pos: cyl(2.1, 5.2, 4.6), target: top.clone().add(V(0, 0.2, 0)) },
+        { t: 4.5, pos: cyl(1.2, 8.5, -1.4), target: V(0, -1.6, 0) },
+        { t: 8, pos: cyl(1.7, 3.4, 0.5), target: V(0, 0.05, 0) },
+        { t: 11, pos: cyl(2.1, 4.6, 4.2), target: top.clone().add(V(0, 0.1, 0)) },
         { t: 12.6, pos: enPre, target: spotEN.pt.clone().add(V(0, 0.2, 0)) },
         { t: 13.8, pos: en.pos, target: en.target },
         { t: 15.0, pos: en.pos.clone().lerp(ru.pos, 0.15), target: en.target.clone().lerp(ru.target, 0.15) },
@@ -980,7 +984,7 @@
       // Листья проявляются, пока строится стебель
       const leafA = smooth((t - 2.5) / 3) * 0.95;
       leafMeshes.forEach((m) => { m.material.opacity = leafA; });
-      stemMat.opacity = smooth((t - 1) / 3) * 0.55;
+      stemMat.opacity = smooth((t - 1) / 3) * 0.7;
       centerGlow.material.opacity = smooth((t - 9) / 3) * 0.8;
 
       // Пока идёт фильм, поворот пальцем мягко возвращается

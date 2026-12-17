@@ -13,7 +13,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap">
 
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5.4">
+  <!-- Тема ставится до отрисовки, чтобы не мигало светлым -->
+  <script>
+    (function () {
+      var mode = 'auto';
+      try { mode = localStorage.getItem('kinokoleso:theme') || 'auto'; } catch (e) {}
+      var h = new Date().getHours();
+      var dark = mode === 'dark' || (mode === 'auto' && h < 7);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.themeMode = mode;
+    })();
+  </script>
 </head>
 <body data-route="home">
 
@@ -86,6 +97,11 @@
 
       <div class="topbar-right">
         <div class="presence" id="presence"></div>
+        <button type="button" id="themeBtn" class="icon-btn theme-btn" aria-label="Тема оформления">
+          <svg class="ti ti-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none" style="fill: var(--ink)"/></svg>
+          <svg class="ti ti-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+          <svg class="ti ti-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+        </button>
         <button type="button" id="settingsBtn" class="icon-btn" aria-label="Настройки">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z"/></svg>
         </button>
@@ -730,6 +746,16 @@
         <p class="hint">По этой ссылке сайт откроется сразу с вашим кодом.</p>
       </div>
 
+      <div class="field">
+        <span>Тема оформления</span>
+        <div class="theme-pick" role="radiogroup" aria-label="Тема оформления">
+          <label><input type="radio" name="themeMode" value="auto">Авто</label>
+          <label><input type="radio" name="themeMode" value="light">Светлая</label>
+          <label><input type="radio" name="themeMode" value="dark">Тёмная</label>
+        </div>
+        <p class="hint">«Авто» — тёмная с 00:00 до 07:00, днём светлая.</p>
+      </div>
+
       <label class="check">
         <input type="checkbox" id="soundToggle">
         <span>Щелчки при вращении колеса</span>
@@ -774,30 +800,31 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Порядок важен: настройки → помощники → хранилище → разделы → каркас -->
-  <script src="js/config.js"></script>
-  <script src="js/util.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/fx.js"></script>
-  <script src="js/wheel.js"></script>
-  <script src="js/movieinfo.js"></script>
-  <script src="js/backup.js"></script>
-  <script src="js/youtube.js"></script>
-  <script src="js/library.js"></script>
-  <script src="js/chat.js"></script>
-  <script src="js/rtc.js"></script>
-  <script src="js/kino.js"></script>
-  <script src="js/corner.js"></script>
-  <script src="js/us.js"></script>
-  <script src="js/frame.js"></script>
-  <script src="js/cinema.js"></script>
-  <script src="js/music.js"></script>
-  <script src="js/home.js"></script>
-  <script src="js/love-data.js"></script>
-  <script src="js/midnight.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/game.js"></script>
-  <script type="module" src="js/bg3d.js"></script>
+  <script src="js/config.js?v=5.4"></script>
+  <script src="js/util.js?v=5.4"></script>
+  <script src="js/store.js?v=5.4"></script>
+  <script src="js/data.js?v=5.4"></script>
+  <script src="js/theme.js?v=5.4"></script>
+  <script src="js/fx.js?v=5.4"></script>
+  <script src="js/wheel.js?v=5.4"></script>
+  <script src="js/movieinfo.js?v=5.4"></script>
+  <script src="js/backup.js?v=5.4"></script>
+  <script src="js/youtube.js?v=5.4"></script>
+  <script src="js/library.js?v=5.4"></script>
+  <script src="js/chat.js?v=5.4"></script>
+  <script src="js/rtc.js?v=5.4"></script>
+  <script src="js/kino.js?v=5.4"></script>
+  <script src="js/corner.js?v=5.4"></script>
+  <script src="js/us.js?v=5.4"></script>
+  <script src="js/frame.js?v=5.4"></script>
+  <script src="js/cinema.js?v=5.4"></script>
+  <script src="js/music.js?v=5.4"></script>
+  <script src="js/home.js?v=5.4"></script>
+  <script src="js/love-data.js?v=5.4"></script>
+  <script src="js/midnight.js?v=5.4"></script>
+  <script src="js/app.js?v=5.4"></script>
+  <script src="js/game.js?v=5.4"></script>
+  <script type="module" src="js/bg3d.js?v=5.4"></script>
   <script>
   if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('div');
