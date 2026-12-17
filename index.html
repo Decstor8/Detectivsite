@@ -70,6 +70,7 @@
   <main id="setup" class="setup" hidden>
     <div class="setup-inner">
       <span class="medal medal-big" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#emblem"/></svg></span>
+      <div id="hero3d" class="hero-3d" aria-hidden="true" hidden></div>
       <h1 class="logo">Кинодетектив</h1>
       <p class="lead">Квартира Шерлока и Ватсона: картотека фильмов, тайный уголок и сердце на двоих.</p>
 
@@ -123,6 +124,14 @@
         <a class="nav-link" href="#/frame" data-route="frame">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
           <span>Кадр дня</span>
+        </a>
+        <a class="nav-link" href="#/cinema" data-route="cinema">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v4M12 5v4M17 5v4M7 19v-4M12 19v-4M17 19v-4"/></svg>
+          <span>Кинотеатр</span>
+        </a>
+        <a class="nav-link" href="#/music" data-route="music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V5l11-2v12"/></svg>
+          <span>Музыка</span>
         </a>
         <a class="nav-link" href="#/us" data-route="us">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6.5 16.8 3.5 13.6 3.5 9.9A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 2.3c0 3.7-3 6.9-8.5 10.6z"/></svg>
@@ -207,6 +216,23 @@
         <ul id="photoField" class="photo-field"></ul>
       </section>
 
+      <section class="block" aria-labelledby="gameTitle">
+        <h2 id="gameTitle" class="section-title">Охота за уликами</h2>
+        <p class="block-lead">Детективная 3D-игра: среди золотых улик спряталось рубиновое сердечко. Поймайте его, пока идёт время. Сцену можно крутить пальцем или мышью.</p>
+        <div class="game-wrap">
+          <div id="game3d" class="game-canvas"></div>
+          <div class="game-hud" aria-hidden="true">
+            <span class="game-stat">❤ <b id="gameScore">0</b></span>
+            <span class="game-stat">⏱ <b id="gameTimer">30</b></span>
+            <span id="gameBest" class="game-stat game-best"></span>
+          </div>
+          <div id="gameOverlay" class="game-overlay">
+            <p id="gameMsg" class="game-msg">Найдите сердечко среди улик</p>
+            <button id="gameStart" class="btn btn-primary" type="button">Играть</button>
+          </div>
+        </div>
+      </section>
+
       <section class="block" aria-labelledby="tasksTitle">
         <div class="block-head">
           <h2 id="tasksTitle" class="section-title">Задания недели</h2>
@@ -220,13 +246,20 @@
       <section class="block" aria-labelledby="scoreTitle">
         <h2 id="scoreTitle" class="section-title">Выполненные задания и очки</h2>
         <div id="scoreBoard" class="score-board"></div>
-        <ul id="doneList" class="done-list"></ul>
+        <details class="foldable">
+          <summary>История заданий <span id="doneCount" class="fold-count"></span></summary>
+          <ul id="doneList" class="done-list"></ul>
+        </details>
       </section>
 
       <section class="block" aria-labelledby="ideasTitle">
         <h2 id="ideasTitle" class="section-title">Тайные награды</h2>
         <p class="block-lead">В конвертах спрятаны идеи. Их можно купить за очки, и тогда придётся исполнить.</p>
         <ul id="ideaGrid" class="idea-grid"></ul>
+        <details class="foldable">
+          <summary>История наград <span id="ideaHistoryCount" class="fold-count"></span></summary>
+          <ul id="ideaHistory" class="idea-grid"></ul>
+        </details>
         <details class="paper idea-add">
           <summary>Спрятать новую награду</summary>
           <form id="ideaForm" class="idea-form" novalidate>
@@ -297,6 +330,99 @@
         <p id="reelEmpty" class="photo-empty">Плёнка пока пустая. Снимите первый кадр — и он появится здесь.</p>
         <div id="reel" class="reel"></div>
       </section>
+    </section>
+
+    <!-- ===== КИНОТЕАТР ===== -->
+    <section class="page page-cinema" id="page-cinema" data-page="cinema" aria-labelledby="cinemaTitle" hidden>
+      <header class="room-hero">
+        <h1 id="cinemaTitle" class="page-title">Кинотеатр</h1>
+        <p class="page-lead">Смотрим вместе и синхронно. Вставьте ссылку YouTube или прямого видео — пауза и перемотка будут общими. А ниже — чат и голос, не выходя из просмотра.</p>
+      </header>
+
+      <div class="room-source">
+        <input id="cinemaInput" class="input" maxlength="400" autocomplete="off" placeholder="Ссылка YouTube/видео или название для поиска">
+        <button type="button" id="cinemaSetBtn" class="btn btn-primary">Поставить</button>
+      </div>
+      <div id="cinemaResults" class="yt-results" hidden></div>
+
+      <div class="screen-shell">
+        <div id="cinemaStage" class="cinema-stage">
+          <div id="cinemaPlaceholder" class="screen-placeholder">Экран пуст. Поставьте фильм или ролик выше — и начнём вместе.</div>
+          <div id="cinemaPlayer" class="cinema-player" hidden></div>
+          <video id="cinemaVideo" class="cinema-player" playsinline controls hidden></video>
+          <div id="cinemaExternal" class="cinema-external" hidden></div>
+        </div>
+      </div>
+      <p id="cinemaNowTitle" class="room-now"></p>
+      <p id="cinemaHint" class="room-hint"></p>
+
+      <div class="room-social">
+        <div class="voice-bar">
+          <button type="button" id="cinemaVoiceBtn" class="voice-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+            <span>Голос</span>
+          </button>
+          <span id="cinemaVoiceStatus" class="voice-status"></span>
+          <audio id="cinemaVoiceAudio" autoplay></audio>
+        </div>
+        <ul id="cinemaChatList" class="chat-list"></ul>
+        <form id="cinemaChatForm" class="chat-form" novalidate>
+          <input id="cinemaChatInput" class="input" maxlength="500" autocomplete="off" placeholder="Написать, не выходя из фильма…">
+          <button type="submit" class="btn btn-ink chat-send" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== МУЗЫКА ВМЕСТЕ ===== -->
+    <section class="page page-music" id="page-music" data-page="music" aria-labelledby="musicHead" hidden>
+      <header class="room-hero">
+        <h1 id="musicHead" class="page-title">Музыка вместе</h1>
+        <p class="page-lead">Один включает — у второго играет то же самое. Зайдёт второй — придёт уведомление и подхватит песню с того же места.</p>
+      </header>
+
+      <div class="room-source">
+        <input id="musicInput" class="input" maxlength="400" autocomplete="off" placeholder="Название песни или ссылка YouTube">
+        <button type="button" id="musicSearchBtn" class="btn btn-primary">Найти</button>
+      </div>
+      <div id="musicResults" class="yt-results" hidden></div>
+
+      <div class="music-deck">
+        <div id="musicDisc" class="music-disc">
+          <div id="musicCover" class="music-cover"></div>
+          <span class="music-spindle"></span>
+        </div>
+        <div class="music-meta">
+          <p id="musicTitle2" class="music-eyebrow">Сейчас играет</p>
+          <p id="musicTitle" class="music-title">Тишина</p>
+          <p id="musicChannel" class="music-channel"></p>
+          <p id="musicBy" class="music-by"></p>
+          <button type="button" id="musicPlayBtn" class="music-play" aria-label="Играть">►</button>
+        </div>
+      </div>
+      <button type="button" id="musicTapStart" class="btn btn-primary music-tap" hidden>Нажмите, чтобы слушать вместе</button>
+      <div class="music-player-box">
+        <div id="musicPlayer"></div>
+      </div>
+
+      <div class="room-social">
+        <div class="voice-bar">
+          <button type="button" id="musicVoiceBtn" class="voice-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
+            <span>Голос</span>
+          </button>
+          <span id="musicVoiceStatus" class="voice-status"></span>
+          <audio id="musicVoiceAudio" autoplay></audio>
+        </div>
+        <ul id="musicChatList" class="chat-list"></ul>
+        <form id="musicChatForm" class="chat-form" novalidate>
+          <input id="musicChatInput" class="input" maxlength="500" autocomplete="off" placeholder="Обсудить песню…">
+          <button type="submit" class="btn btn-ink chat-send" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- ===== ДЛЯ НАС ===== -->
@@ -498,10 +624,17 @@
   <script src="js/wheel.js"></script>
   <script src="js/movieinfo.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/youtube.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/rtc.js"></script>
   <script src="js/kino.js"></script>
   <script src="js/corner.js"></script>
   <script src="js/us.js"></script>
   <script src="js/frame.js"></script>
+  <script src="js/cinema.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/game.js"></script>
+  <script type="module" src="js/three-hero.js"></script>
 </body>
 </html>

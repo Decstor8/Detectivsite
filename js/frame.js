@@ -145,42 +145,49 @@
       const shots = byDay.get(day).sort((a, b) => (a.at || 0) - (b.at || 0));
       const section = make('div', 'reel-day');
       const date = KD.parseDateKey(day);
+
       const head = make('div', 'reel-date');
       head.append(make('span', 'reel-date-num', String(date.getDate())));
       const dm = make('span', 'reel-date-rest');
       dm.append(make('b', null, MONTHS[date.getMonth()]), make('span', null, date.toLocaleDateString('ru-RU', { weekday: 'long' })));
       head.append(dm);
+      head.append(make('span', 'reel-count', shots.length + ' ' + KD.plural(shots.length, ['кадр', 'кадра', 'кадров'])));
       section.append(head);
 
-      const strip = make('div', 'filmstrip');
-      const frames = make('div', 'frames');
-      shots.forEach((p) => frames.append(frameCard(p)));
-      strip.append(frames);
-      section.append(strip);
+      // Контактный лист: кадры уходят вниз сеткой, все видны прокруткой
+      const sheet = make('div', 'contact-sheet');
+      const grid = make('div', 'sheet-grid');
+      shots.forEach((p, i) => grid.append(frameCard(p, i + 1)));
+      sheet.append(grid);
+      section.append(sheet);
       frag.append(section);
     });
 
     el.reel.replaceChildren(frag);
   }
 
-  function frameCard(p) {
+  function frameCard(p, number) {
     const card = make('button', 'frame-card');
     card.type = 'button';
     card.setAttribute('aria-label', 'Открыть кадр' + (p.caption ? ': ' + p.caption : ''));
-    const rnd = KD.seededRandom(KD.hashString(p.id));
-    card.style.setProperty('--tilt', (rnd() * 4 - 2).toFixed(2) + 'deg');
 
+    const shot = make('span', 'frame-shot');
     const img = make('img');
     img.src = p.data;
     img.alt = 'Кадр: ' + (p.caption || KD.roleName(p.by));
     img.loading = 'lazy';
     img.decoding = 'async';
+    shot.append(img);
+
+    // Номер кадра, как на настоящем контактном листе
+    if (number) shot.append(make('span', 'frame-num', String(number)));
 
     const tag = make('span', 'frame-tag');
     tag.append(make('span', 'frame-by', KD.ROLES[p.by] ? KD.ROLES[p.by].initial : '?'));
     if (p.caption) tag.append(make('span', 'frame-cap', p.caption));
+    shot.append(tag);
 
-    card.append(img, tag);
+    card.append(shot);
     card.addEventListener('click', () => openBig(p));
     return card;
   }

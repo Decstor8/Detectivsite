@@ -61,10 +61,13 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption']);
     }
 
-    // Кто в сети, задания, награды, календарь, сердце
+    // Кто в сети, задания, награды, календарь, сердце,
+    // кинотеатр и музыка (синхронизация, чаты, голосовое рукопожатие)
     match /rooms/{room}/{section}/{docId} {
       allow read, write: if validRoom(room)
-        && section in ['members', 'tasks', 'ideas', 'events', 'state'];
+        && section in ['members', 'tasks', 'ideas', 'events', 'state',
+                       'cinema', 'cinemaChat', 'music', 'musicChat',
+                       'voice-cinema', 'voice-cinema-ice', 'voice-music', 'voice-music-ice'];
     }
   }
 }

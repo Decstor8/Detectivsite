@@ -130,6 +130,8 @@
     KD.corner.start(app.store);
     KD.us.start(app.store);
     KD.frame.start(app.store);
+    KD.cinema.start(app.store);
+    KD.music.start(app.store);
     startPresence();
     checkBackupReminder();
   }
@@ -140,6 +142,8 @@
     KD.corner.stop();
     KD.us.stop();
     KD.frame.stop();
+    KD.cinema.stop();
+    KD.music.stop();
     if (app.store) app.store.disconnect();
     app.store = null;
   }
@@ -150,6 +154,8 @@
     if (location.hash === '#/corner') return 'corner';
     if (location.hash === '#/us') return 'us';
     if (location.hash === '#/frame') return 'frame';
+    if (location.hash === '#/cinema') return 'cinema';
+    if (location.hash === '#/music') return 'music';
     return 'kino';
   }
 

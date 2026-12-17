@@ -27,6 +27,9 @@
     weekTasks: $('#weekTasks'),
     scoreBoard: $('#scoreBoard'),
     doneList: $('#doneList'),
+    doneCount: $('#doneCount'),
+    ideaHistory: $('#ideaHistory'),
+    ideaHistoryCount: $('#ideaHistoryCount'),
 
     ideaGrid: $('#ideaGrid'),
     ideaForm: $('#ideaForm'),
@@ -433,6 +436,7 @@
       list.append(li);
     });
     el.doneList.replaceChildren(list);
+    if (el.doneCount) el.doneCount.textContent = done.length ? String(done.length) : '';
   }
 
   // Карточка «Кадр дня» над заданиями недели: кто сегодня снял, кто ещё нет
@@ -473,6 +477,8 @@
     const frag = document.createDocumentFragment();
     if (!ideas.list.length) {
       frag.append(make('li', 'empty-note', 'Тайных наград пока нет. Спрячьте первую ниже: её текст никто не увидит до покупки.'));
+    } else if (!closed.length) {
+      frag.append(make('li', 'empty-note', 'Все награды уже куплены — загляните в «Историю наград» ниже.'));
     }
 
     closed.forEach((idea) => {
@@ -510,6 +516,11 @@
       frag.append(li);
     });
 
+    el.ideaGrid.replaceChildren(frag);
+
+    // Купленные награды — в сворачиваемой «Истории наград», а не длинным списком
+    const hist = document.createDocumentFragment();
+    if (!opened.length) hist.append(make('li', 'empty-note', 'Пока ничего не куплено.'));
     opened.forEach((idea) => {
       const li = make('li', 'envelope is-open' + (idea.doneAt ? ' is-done' : ''));
       const body = make('div', 'envelope-body');
@@ -528,10 +539,10 @@
         body.append(actions);
       }
       li.append(body);
-      frag.append(li);
+      hist.append(li);
     });
-
-    el.ideaGrid.replaceChildren(frag);
+    if (el.ideaHistory) el.ideaHistory.replaceChildren(hist);
+    if (el.ideaHistoryCount) el.ideaHistoryCount.textContent = opened.length ? String(opened.length) : '';
   }
 
   el.ideaForm.addEventListener('submit', async (e) => {
@@ -699,6 +710,7 @@
     selfie = summary;
     renderSelfieCard();
     renderScore();
+    renderIdeas(); // чтобы «нужно ещё N» считалось от того же баланса, что и на табло
   }
 
   KD.corner = {
