@@ -3,78 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Кинодетектив — Бейкер-стрит, 221Б</title>
-  <meta name="description" content="Квартира Шерлока и Ватсона: картотека фильмов, тайный уголок и сердце на двоих.">
-  <meta name="theme-color" content="#0E1120">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='%231B2240' stroke='%23C9A15A' stroke-width='3'/%3E%3Cpath d='M19.5 19.5l8 8' stroke='%23C9A15A' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M13 17.5c-3-2-4.5-3.6-4.5-5.3a2.3 2.3 0 0 1 4.5-.8 2.3 2.3 0 0 1 4.5.8c0 1.7-1.5 3.3-4.5 5.3z' fill='%23E0566F'/%3E%3C/svg%3E">
+  <title>Шерлок + Ватсон</title>
+  <meta name="description" content="Наш общий мир: фильмы, письма, вопросы дня, музыка, кино вместе и полночная комната.">
+  <meta name="theme-color" content="#EEEAF7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%236B4CF5'/%3E%3Cpath d='M16 25c-6-4-9.5-7.4-9.5-11.2A4.6 4.6 0 0 1 16 11.4a4.6 4.6 0 0 1 9.5 2.4C25.5 17.6 22 21 16 25z' fill='%23FF5A7A'/%3E%3C/svg%3E">
 
-  <!-- Шрифты с кириллицей: викторианский Old Standard TT, Golos Text для текста, рукописный Caveat -->
+  <!-- Шрифты с кириллицей: Unbounded — заголовки, Onest — текст, Marck Script — рукописные письма -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Golos+Text:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-route="kino">
+<body data-route="home">
 
-  <!-- Эмблема: лупа с сердцем и трубка детектива -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="emBrass" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#F6DFA4"/>
-        <stop offset="0.45" stop-color="#C9A15A"/>
-        <stop offset="1" stop-color="#8A6328"/>
-      </linearGradient>
-      <radialGradient id="emLens" cx="0.38" cy="0.35" r="0.75">
-        <stop offset="0" stop-color="#DCE7FF" stop-opacity="0.55"/>
-        <stop offset="0.55" stop-color="#6C7FB8" stop-opacity="0.28"/>
-        <stop offset="1" stop-color="#1B2346" stop-opacity="0.6"/>
-      </radialGradient>
-      <linearGradient id="emWood" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#8A5A34"/>
-        <stop offset="1" stop-color="#4A2C17"/>
-      </linearGradient>
-      <linearGradient id="emSmoke" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="#E9E2D3" stop-opacity="0.85"/>
-        <stop offset="1" stop-color="#E9E2D3" stop-opacity="0"/>
-      </linearGradient>
-      <symbol id="emblem" viewBox="0 0 64 64">
-        <path class="em-smoke" d="M15 31c-3.5-3.2 2.2-5.6.2-9.2-1.8-3.2 2.4-5.2 1.2-8.6" fill="none" stroke="url(#emSmoke)" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M21 41c6.5 2.6 13 2 19.5-3.4" fill="none" stroke="#2E1B10" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M8.5 33.5h13.5c1.1 6.6-2.1 11.8-7.3 11.8-4.6 0-7-4.6-6.2-11.8z" fill="url(#emWood)"/>
-        <ellipse cx="15.2" cy="33.6" rx="6.8" ry="1.6" fill="#1E120A"/>
-        <path d="M46.5 44.5l11 11" stroke="#2A1A10" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M46.5 44.5l11 11" stroke="url(#emBrass)" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="36" cy="27" r="15.5" fill="url(#emLens)" stroke="url(#emBrass)" stroke-width="4.6"/>
-        <circle cx="36" cy="27" r="13" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
-        <path d="M36 35.6c-6.4-4.2-9.4-7.4-9.4-11a4.5 4.5 0 0 1 9.4-1.8 4.5 4.5 0 0 1 9.4 1.8c0 3.6-3 6.8-9.4 11z" fill="#E0566F"/>
-        <path d="M26.5 21.5a11.5 11.5 0 0 1 8.2-6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>
-      </symbol>
-    </defs>
-  </svg>
+  <!-- ФОН: мягкие пятна света + 3D-фигуры (js/bg3d.js) -->
+  <div class="sky" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+    <span class="blob blob-d"></span>
+    <div id="dust" class="sparkles"></div>
+  </div>
+  <div id="bg3d" class="bg3d" aria-hidden="true"></div>
 
-  <!-- ФОН: туман, газовые фонари, пылинки, плёночное зерно -->
-  <div class="ambient" aria-hidden="true">
-    <div class="fog fog-1"></div>
-    <div class="fog fog-2"></div>
-    <div class="fog fog-3"></div>
-    <div class="lamp lamp-left"></div>
-    <div class="lamp lamp-right"></div>
-    <div class="rose-glow"></div>
-    <div class="dust" id="dust"></div>
-    <div class="grain"></div>
-    <div class="vignette"></div>
+  <!-- ЗАСТАВКА ПРИ ВХОДЕ (js/intro.js) -->
+  <div id="intro" class="intro" hidden>
+    <div id="introCanvas" class="intro-canvas" aria-hidden="true"></div>
+    <div class="intro-words">
+      <p id="introTitle" class="intro-title"><span>Шерлок</span> <em>+</em> <span>Ватсон</span></p>
+      <p id="introSub" class="intro-sub"></p>
+    </div>
+    <button type="button" id="introSkip" class="intro-skip">Пропустить</button>
   </div>
 
   <!-- ВХОД -->
   <main id="setup" class="setup" hidden>
     <div class="setup-inner">
-      <span class="medal medal-big" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#emblem"/></svg></span>
-      <div id="hero3d" class="hero-3d" aria-hidden="true" hidden></div>
-      <h1 class="logo">Кинодетектив</h1>
-      <p class="lead">Квартира Шерлока и Ватсона: картотека фильмов, тайный уголок и сердце на двоих.</p>
+      <div class="setup-hello">
+        <span class="mono mono-big" aria-hidden="true">Ш<i>+</i>В</span>
+        <h1 class="logo">Наш маленький мир</h1>
+        <p class="lead">Фильмы, письма, вопросы дня, кино и музыка вместе. Всё только для нас двоих.</p>
+      </div>
 
-      <form id="setupForm" class="paper setup-form" novalidate>
+      <form id="setupForm" class="glass setup-form" novalidate>
         <fieldset class="roles">
           <legend>Кто ты?</legend>
           <label class="role-card">
@@ -91,15 +63,15 @@
 
         <label class="field">
           <span>Код вашей пары</span>
-          <input id="roomInput" class="input input-paper" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Один код на двоих">
+          <input id="roomInput" class="input" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Один код на двоих">
         </label>
         <p class="hint">
-          Если вы уже пользовались сайтом, введите тот же код: все фильмы на месте.
+          Если вы уже пользовались сайтом, введите тот же код: все данные на месте.
           <button type="button" id="genRoomBtn" class="link-btn">Придумать новый код</button>
         </p>
 
         <p id="setupError" class="form-error" role="alert" hidden></p>
-        <button type="submit" class="btn btn-primary">Войти в квартиру</button>
+        <button type="submit" class="btn btn-primary btn-big">Войти</button>
       </form>
     </div>
   </main>
@@ -108,36 +80,9 @@
   <div id="app" class="app" hidden>
     <header class="topbar">
       <a class="brand" href="#/">
-        <span class="medal" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#emblem"/></svg></span>
-        <span class="brand-name">Кинодетектив</span>
+        <span class="mono" aria-hidden="true">Ш<i>+</i>В</span>
+        <span class="brand-name">Шерлок + Ватсон</span>
       </a>
-
-      <nav class="nav" aria-label="Разделы сайта">
-        <a class="nav-link" href="#/" data-route="kino">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.5" r="1.8"/><circle cx="12" cy="16.5" r="1.8"/><circle cx="7.5" cy="12" r="1.8"/><circle cx="16.5" cy="12" r="1.8"/></svg>
-          <span>Киноколесо</span>
-        </a>
-        <a class="nav-link" href="#/corner" data-route="corner">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M10.2 12.4 8.8 20h6.4l-1.4-7.6"/></svg>
-          <span>Тайный уголок</span>
-        </a>
-        <a class="nav-link" href="#/frame" data-route="frame">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-          <span>Кадр дня</span>
-        </a>
-        <a class="nav-link" href="#/cinema" data-route="cinema">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v4M12 5v4M17 5v4M7 19v-4M12 19v-4M17 19v-4"/></svg>
-          <span>Кинотеатр</span>
-        </a>
-        <a class="nav-link" href="#/music" data-route="music">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V5l11-2v12"/></svg>
-          <span>Музыка</span>
-        </a>
-        <a class="nav-link" href="#/us" data-route="us">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6.5 16.8 3.5 13.6 3.5 9.9A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 2.3c0 3.7-3 6.9-8.5 10.6z"/></svg>
-          <span>Для нас</span>
-        </a>
-      </nav>
 
       <div class="topbar-right">
         <div class="presence" id="presence"></div>
@@ -146,6 +91,42 @@
         </button>
       </div>
     </header>
+
+    <!-- Док с разделами: внизу экрана на всех устройствах -->
+    <nav class="dock" aria-label="Разделы сайта">
+      <a class="nav-link" href="#/" data-route="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5.2v-5H9.2v5H4z"/></svg>
+        <span>Дом</span>
+      </a>
+      <a class="nav-link" href="#/kino" data-route="kino">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/></svg>
+        <span>Колесо</span>
+      </a>
+      <a class="nav-link" href="#/cinema" data-route="cinema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4M10.5 8.5v5l4-2.5z"/></svg>
+        <span>Кинотеатр</span>
+      </a>
+      <a class="nav-link" href="#/music" data-route="music">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M10 17V5l11-2v12"/></svg>
+        <span>Музыка</span>
+      </a>
+      <a class="nav-link" href="#/frame" data-route="frame">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        <span>Кадр дня</span>
+      </a>
+      <a class="nav-link" href="#/corner" data-route="corner">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v12h-17z"/><path d="m3.5 7.5 8.5 6.5 8.5-6.5"/></svg>
+        <span>Уголок</span>
+      </a>
+      <a class="nav-link" href="#/us" data-route="us">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C6.5 16.8 3.5 13.6 3.5 9.9A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 2.3c0 3.7-3 6.9-8.5 10.6z"/></svg>
+        <span>Для нас</span>
+      </a>
+      <a class="nav-link nav-moon" href="#/midnight" data-route="midnight">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+        <span>Полночь</span>
+      </a>
+    </nav>
 
     <div class="banners">
       <p id="demoBanner" class="banner" hidden>
@@ -159,204 +140,151 @@
       </p>
     </div>
 
+    <!-- ===== ДОМ ===== -->
+    <section class="page page-home" id="page-home" data-page="home" aria-labelledby="homeGreet">
+      <header class="home-hero">
+        <p id="homeDate" class="home-date"></p>
+        <h1 id="homeGreet" class="home-greet">Привет</h1>
+        <p id="homeSub" class="home-sub"></p>
+        <div id="streakBox" class="streak" title="Дни подряд, когда вы оба ответили на вопрос дня">
+          <span class="streak-flame" aria-hidden="true"></span>
+          <b id="streakNum">0</b>
+          <span id="streakLabel" class="streak-label">дней подряд вы отвечаете на вопрос дня</span>
+        </div>
+      </header>
+
+      <div class="today-grid">
+        <article class="tcard q-card" aria-labelledby="qText">
+          <p class="tcard-kicker">Вопрос дня</p>
+          <h2 id="qText" class="q-text"></h2>
+          <form id="qForm" class="q-form" novalidate>
+            <textarea id="qInput" class="input" rows="2" maxlength="400" placeholder="Твой ответ. Ответ второго откроется, когда ответишь сам(а)"></textarea>
+            <button type="submit" class="btn btn-primary">Ответить</button>
+          </form>
+          <div id="qAnswers" class="q-answers"></div>
+        </article>
+
+        <article class="tcard daily-card" aria-labelledby="dailyHead">
+          <p id="dailyHead" class="tcard-kicker">Письмо дня</p>
+          <div id="dailyStage" class="daily-stage"></div>
+          <p id="dailyNote" class="daily-note"></p>
+        </article>
+
+        <article class="tcard mood-card" aria-labelledby="moodHead">
+          <p id="moodHead" class="tcard-kicker">Как ты сегодня?</p>
+          <div id="moodPick" class="mood-pick" role="group" aria-label="Выбери настроение"></div>
+          <p id="moodPartner" class="mood-partner"></p>
+        </article>
+
+        <a class="tcard night-card" href="#/midnight" aria-labelledby="nightHead">
+          <span class="mini-moon" aria-hidden="true"></span>
+          <span id="nightHead" class="tcard-kicker">Полночная комната</span>
+          <span id="nightCount" class="night-count">--:--:--</span>
+          <span id="nightNote" class="night-note">откроется в 00:00 по Бишкеку</span>
+        </a>
+      </div>
+
+      <section class="block letters-block" aria-labelledby="lettersTitle">
+        <div class="block-head">
+          <h2 id="lettersTitle" class="section-title">Письма в будущее</h2>
+          <p class="block-note">запечатаны до своего дня</p>
+        </div>
+        <p class="block-lead">Напиши письмо, выбери день — и оно останется запечатанным до этой даты. Получатель видит конверт и отсчёт, но не текст.</p>
+        <ul id="letterInbox" class="letter-shelf"></ul>
+
+        <details class="compose">
+          <summary>Написать письмо</summary>
+          <form id="letterForm" class="letter-form" novalidate>
+            <label class="field">
+              <span>Текст письма</span>
+              <textarea id="letterText" class="input input-letter" rows="5" maxlength="2000" placeholder="Дорогой человек…"></textarea>
+            </label>
+            <div class="field">
+              <span>Когда открыть</span>
+              <div id="letterChips" class="chips"></div>
+              <input id="letterDate" class="input input-date" type="date" aria-label="Дата открытия">
+            </div>
+            <p id="letterError" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary">Запечатать и отправить</button>
+          </form>
+        </details>
+
+        <details class="foldable">
+          <summary>Отправленные письма <span id="letterSentCount" class="fold-count"></span></summary>
+          <ul id="letterSent" class="letter-list"></ul>
+        </details>
+      </section>
+    </section>
+
     <!-- ===== КИНОКОЛЕСО ===== -->
-    <section class="page page-kino" id="page-kino" data-page="kino" aria-labelledby="kinoTitle">
+    <section class="page page-kino" id="page-kino" data-page="kino" aria-labelledby="kinoTitle" hidden>
       <div class="kino-layout">
         <div class="kino-stage">
           <h1 id="kinoTitle" class="page-title">Киноколесо</h1>
-          <p class="page-lead">Каждый день прячьте по фильму в картотеку. Вечером колесо раскроет дело.</p>
+          <p class="page-lead">Каждый прячет фильмы, никто не видит названий. Колесо выбирает, что смотрим сегодня.</p>
 
           <div class="wheel-wrap">
             <svg class="pointer" viewBox="0 0 40 46" aria-hidden="true">
-              <path d="M5 5h30L20 41z" fill="#D8AE62" stroke="#15111B" stroke-width="4" stroke-linejoin="round"/>
-              <path d="M12 9h16L20 30z" fill="#F2D49A" opacity=".55"/>
+              <path d="M5 5h30L20 41z" fill="#FF5A7A" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
             </svg>
             <canvas id="wheel" class="wheel" role="img" aria-label="Колесо с фильмами"></canvas>
           </div>
 
           <button type="button" id="spinBtn" class="btn btn-spin" disabled>Крутить колесо</button>
-          <p id="poolCount" class="count" aria-live="polite">Открываем картотеку…</p>
+          <p id="poolCount" class="count" aria-live="polite">Открываем список…</p>
           <p id="today" class="today"></p>
         </div>
 
         <div class="kino-side">
-          <form id="addForm" class="paper add-card" novalidate>
-            <label for="titleInput" class="add-label">Спрятать фильм в картотеку</label>
+          <form id="addForm" class="glass add-card" novalidate>
+            <label for="titleInput" class="add-label">Спрятать фильм</label>
             <div class="add-row">
-              <input id="titleInput" class="input input-paper" maxlength="120" autocomplete="off" placeholder="Название фильма">
+              <input id="titleInput" class="input" maxlength="120" autocomplete="off" placeholder="Название фильма">
               <button type="submit" id="addBtn" class="btn btn-ink">Спрятать</button>
             </div>
             <p class="hint">Название никто не увидит, пока колесо его не выберет.</p>
           </form>
 
           <section class="cases" aria-labelledby="casesTitle">
-            <h2 id="casesTitle" class="section-title">Раскрытые дела <span id="watchedCount" class="title-count"></span></h2>
+            <h2 id="casesTitle" class="section-title">Уже посмотрели <span id="watchedCount" class="title-count"></span></h2>
             <ul id="watchedList" class="case-list"></ul>
           </section>
         </div>
       </div>
     </section>
 
-    <!-- ===== ТАЙНЫЙ УГОЛОК ===== -->
-    <section class="page page-corner" id="page-corner" data-page="corner" aria-labelledby="cornerTitle" hidden>
-      <header class="corner-hero">
-        <h1 id="cornerTitle" class="page-title">Тайный уголок</h1>
-        <p class="page-lead">Наши фотографии, задания недели, награды за очки и общий календарь.</p>
-        <div class="corner-actions">
-          <label class="btn btn-primary file-btn">
-            <input type="file" id="photoInput" accept="image/*" multiple>
-            Добавить фото
-          </label>
-          <span id="photoStatus" class="photo-status" aria-live="polite"></span>
-        </div>
-      </header>
-
-      <section class="photos" aria-label="Наши фотографии">
-        <p id="photoEmpty" class="photo-empty">Здесь будут летать наши фотографии. Добавьте первую.</p>
-        <ul id="photoField" class="photo-field"></ul>
-      </section>
-
-      <section class="block" aria-labelledby="gameTitle">
-        <h2 id="gameTitle" class="section-title">Охота за уликами</h2>
-        <p class="block-lead">Детективная 3D-игра: среди золотых улик спряталось рубиновое сердечко. Поймайте его, пока идёт время. Сцену можно крутить пальцем или мышью.</p>
-        <div class="game-wrap">
-          <div id="game3d" class="game-canvas"></div>
-          <div class="game-hud" aria-hidden="true">
-            <span class="game-stat">❤ <b id="gameScore">0</b></span>
-            <span class="game-stat">⏱ <b id="gameTimer">30</b></span>
-            <span id="gameBest" class="game-stat game-best"></span>
-          </div>
-          <div id="gameOverlay" class="game-overlay">
-            <p id="gameMsg" class="game-msg">Найдите сердечко среди улик</p>
-            <button id="gameStart" class="btn btn-primary" type="button">Играть</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="tasksTitle">
-        <div class="block-head">
-          <h2 id="tasksTitle" class="section-title">Задания недели</h2>
-          <p id="weekLabel" class="block-note"></p>
-        </div>
-        <p class="block-lead">Кто первым нажал «Беру» и потом «Выполнено», тот получает очки. Каждый понедельник задания новые.</p>
-        <div id="selfieDailyCard" class="selfie-card-wrap"></div>
-        <ul id="weekTasks" class="task-grid"></ul>
-      </section>
-
-      <section class="block" aria-labelledby="scoreTitle">
-        <h2 id="scoreTitle" class="section-title">Выполненные задания и очки</h2>
-        <div id="scoreBoard" class="score-board"></div>
-        <details class="foldable">
-          <summary>История заданий <span id="doneCount" class="fold-count"></span></summary>
-          <ul id="doneList" class="done-list"></ul>
-        </details>
-      </section>
-
-      <section class="block" aria-labelledby="ideasTitle">
-        <h2 id="ideasTitle" class="section-title">Тайные награды</h2>
-        <p class="block-lead">В конвертах спрятаны идеи. Их можно купить за очки, и тогда придётся исполнить.</p>
-        <ul id="ideaGrid" class="idea-grid"></ul>
-        <details class="foldable">
-          <summary>История наград <span id="ideaHistoryCount" class="fold-count"></span></summary>
-          <ul id="ideaHistory" class="idea-grid"></ul>
-        </details>
-        <details class="paper idea-add">
-          <summary>Спрятать новую награду</summary>
-          <form id="ideaForm" class="idea-form" novalidate>
-            <label class="field">
-              <span>Что внутри конверта</span>
-              <textarea id="ideaText" class="input input-paper" rows="3" maxlength="300" placeholder="Например: завтрак в постель"></textarea>
-            </label>
-            <label class="field field-price">
-              <span>Цена в очках</span>
-              <input id="ideaPrice" class="input input-paper" type="number" min="1" max="10000" step="5" value="50" inputmode="numeric">
-            </label>
-            <button type="submit" class="btn btn-ink">Спрятать награду</button>
-          </form>
-        </details>
-      </section>
-
-      <section class="block" aria-labelledby="calTitleHead">
-        <h2 id="calTitleHead" class="section-title">Наш календарь</h2>
-        <div class="calendar-layout">
-          <div class="paper calendar">
-            <div class="cal-head">
-              <button type="button" id="calPrev" class="cal-arrow" aria-label="Предыдущий месяц">‹</button>
-              <span id="calTitle" class="cal-title" aria-live="polite"></span>
-              <button type="button" id="calNext" class="cal-arrow" aria-label="Следующий месяц">›</button>
-            </div>
-            <div id="calGrid" class="cal-grid"></div>
-          </div>
-
-          <div class="day-panel">
-            <h3 id="dayTitle" class="day-title"></h3>
-            <ul id="dayEvents" class="event-list"></ul>
-            <form id="eventForm" class="paper event-form" novalidate>
-              <div class="event-row">
-                <label class="field">
-                  <span>Что будет</span>
-                  <input id="eventTitle" class="input input-paper" maxlength="80" placeholder="Например: каток">
-                </label>
-                <label class="field field-time">
-                  <span>Время</span>
-                  <input id="eventTime" class="input input-paper" type="time">
-                </label>
-              </div>
-              <label class="field">
-                <span>Заметка</span>
-                <textarea id="eventNote" class="input input-paper" rows="2" maxlength="300" placeholder="Необязательно"></textarea>
-              </label>
-              <button type="submit" class="btn btn-ink">Добавить в календарь</button>
-            </form>
-            <h3 class="day-title day-title-small">Ближайшие планы</h3>
-            <ul id="upcomingList" class="upcoming-list"></ul>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- ===== КАДР ДНЯ ===== -->
-    <section class="page page-frame" id="page-frame" data-page="frame" aria-labelledby="frameTitle" hidden>
-      <header class="frame-hero">
-        <h1 id="frameTitle" class="page-title">Кадр дня</h1>
-        <p class="page-lead">Раз в день снимайте общий кадр прямо с камеры. Он ложится на нашу плёнку по дням, а за первый кадр дня каждому капают очки.</p>
-        <div class="corner-actions">
-          <button type="button" id="selfieOpenBtn" class="btn btn-primary">Снять кадр дня</button>
-          <span id="frameStatus" class="photo-status" aria-live="polite"></span>
-        </div>
-      </header>
-
-      <section class="reel-wrap" aria-label="Наша плёнка">
-        <p id="reelEmpty" class="photo-empty">Плёнка пока пустая. Снимите первый кадр — и он появится здесь.</p>
-        <div id="reel" class="reel"></div>
-      </section>
-    </section>
-
     <!-- ===== КИНОТЕАТР ===== -->
     <section class="page page-cinema" id="page-cinema" data-page="cinema" aria-labelledby="cinemaTitle" hidden>
       <header class="room-hero">
         <h1 id="cinemaTitle" class="page-title">Кинотеатр</h1>
-        <p class="page-lead">Смотрим вместе и синхронно. Вставьте ссылку YouTube или прямого видео — пауза и перемотка будут общими. А ниже — чат и голос, не выходя из просмотра.</p>
+        <p class="page-lead">Смотрим вместе и синхронно. Вставьте ссылку YouTube или прямого видео: пауза и перемотка общие, а чат и голос рядом.</p>
       </header>
 
       <div class="room-source">
-        <input id="cinemaInput" class="input" maxlength="400" autocomplete="off" placeholder="Ссылка YouTube/видео или название для поиска">
+        <input id="cinemaInput" class="input" maxlength="400" autocomplete="off" placeholder="Ссылка YouTube или видео, либо название для поиска">
         <button type="button" id="cinemaSetBtn" class="btn btn-primary">Поставить</button>
       </div>
       <div id="cinemaResults" class="yt-results" hidden></div>
 
       <div class="screen-shell">
         <div id="cinemaStage" class="cinema-stage">
-          <div id="cinemaPlaceholder" class="screen-placeholder">Экран пуст. Поставьте фильм или ролик выше — и начнём вместе.</div>
+          <div id="cinemaPlaceholder" class="screen-placeholder">Экран пуст. Поставьте фильм или ролик — и начнём вместе.</div>
           <div id="cinemaPlayer" class="cinema-player" hidden></div>
           <video id="cinemaVideo" class="cinema-player" playsinline controls hidden></video>
           <div id="cinemaExternal" class="cinema-external" hidden></div>
         </div>
       </div>
-      <p id="cinemaNowTitle" class="room-now"></p>
+      <div class="now-row">
+        <p id="cinemaNowTitle" class="room-now"></p>
+        <button type="button" id="cinemaFavBtn" class="fav-btn" aria-pressed="false" hidden><span aria-hidden="true">★</span><span>В избранное</span></button>
+      </div>
       <p id="cinemaHint" class="room-hint"></p>
 
-      <div class="room-social">
+      <section class="lib-wrap" aria-label="Избранное и история кинотеатра">
+        <div id="cinemaLib"></div>
+      </section>
+
+      <div class="room-social glass">
         <div class="voice-bar">
           <button type="button" id="cinemaVoiceBtn" class="voice-btn" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
@@ -379,7 +307,7 @@
     <section class="page page-music" id="page-music" data-page="music" aria-labelledby="musicHead" hidden>
       <header class="room-hero">
         <h1 id="musicHead" class="page-title">Музыка вместе</h1>
-        <p class="page-lead">Один включает — у второго играет то же самое. Зайдёт второй — придёт уведомление и подхватит песню с того же места.</p>
+        <p class="page-lead">Один включает — у второго играет то же самое. Зайдёт второй — увидит уведомление и подхватит песню с того же места.</p>
       </header>
 
       <div class="room-source">
@@ -389,16 +317,22 @@
       <div id="musicResults" class="yt-results" hidden></div>
 
       <div class="music-deck">
-        <div id="musicDisc" class="music-disc">
-          <div id="musicCover" class="music-cover"></div>
-          <span class="music-spindle"></span>
+        <div class="turntable">
+          <div id="musicDisc" class="music-disc">
+            <div id="musicCover" class="music-cover"></div>
+            <span class="music-spindle"></span>
+          </div>
+          <span class="tonearm" aria-hidden="true"></span>
         </div>
         <div class="music-meta">
           <p id="musicTitle2" class="music-eyebrow">Сейчас играет</p>
           <p id="musicTitle" class="music-title">Тишина</p>
           <p id="musicChannel" class="music-channel"></p>
           <p id="musicBy" class="music-by"></p>
-          <button type="button" id="musicPlayBtn" class="music-play" aria-label="Играть">►</button>
+          <div class="music-actions">
+            <button type="button" id="musicPlayBtn" class="music-play" aria-label="Играть">►</button>
+            <button type="button" id="musicFavBtn" class="fav-btn" aria-pressed="false" hidden><span aria-hidden="true">★</span><span>В избранное</span></button>
+          </div>
         </div>
       </div>
       <button type="button" id="musicTapStart" class="btn btn-primary music-tap" hidden>Нажмите, чтобы слушать вместе</button>
@@ -406,7 +340,11 @@
         <div id="musicPlayer"></div>
       </div>
 
-      <div class="room-social">
+      <section class="lib-wrap" aria-label="Избранное и история музыки">
+        <div id="musicLib"></div>
+      </section>
+
+      <div class="room-social glass">
         <div class="voice-bar">
           <button type="button" id="musicVoiceBtn" class="voice-btn" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>
@@ -425,6 +363,144 @@
       </div>
     </section>
 
+    <!-- ===== КАДР ДНЯ ===== -->
+    <section class="page page-frame" id="page-frame" data-page="frame" aria-labelledby="frameTitle" hidden>
+      <header class="frame-hero">
+        <h1 id="frameTitle" class="page-title">Кадр дня</h1>
+        <p class="page-lead">Раз в день снимайте общий кадр прямо с камеры. Он ложится в альбом по дням, а за первый кадр дня каждому капают очки.</p>
+        <div class="corner-actions">
+          <button type="button" id="selfieOpenBtn" class="btn btn-primary">Снять кадр дня</button>
+          <span id="frameStatus" class="photo-status" aria-live="polite"></span>
+        </div>
+      </header>
+
+      <section class="reel-wrap" aria-label="Наш альбом">
+        <p id="reelEmpty" class="photo-empty">Альбом пока пустой. Снимите первый кадр — и он появится здесь.</p>
+        <div id="reel" class="reel"></div>
+      </section>
+    </section>
+
+    <!-- ===== ТАЙНЫЙ УГОЛОК ===== -->
+    <section class="page page-corner" id="page-corner" data-page="corner" aria-labelledby="cornerTitle" hidden>
+      <header class="corner-hero">
+        <h1 id="cornerTitle" class="page-title">Тайный уголок</h1>
+        <p class="page-lead">Наши фотографии, задания недели, конверты с наградами и общий календарь.</p>
+        <div class="corner-actions">
+          <label class="btn btn-primary file-btn">
+            <input type="file" id="photoInput" accept="image/*" multiple>
+            Добавить фото
+          </label>
+          <span id="photoStatus" class="photo-status" aria-live="polite"></span>
+        </div>
+      </header>
+
+      <section class="photos" aria-label="Наши фотографии">
+        <p id="photoEmpty" class="photo-empty">Здесь будут висеть наши фотографии. Добавьте первую.</p>
+        <ul id="photoField" class="photo-field"></ul>
+      </section>
+
+      <section class="block" aria-labelledby="ideasTitle">
+        <div class="block-head">
+          <h2 id="ideasTitle" class="section-title">Конверты с наградами</h2>
+          <p class="block-note">покупаются за очки</p>
+        </div>
+        <p class="block-lead">В каждом конверте спрятано желание. Купи конверт за очки — он раскроется, и придётся исполнить.</p>
+        <ul id="ideaGrid" class="idea-grid"></ul>
+        <details class="foldable">
+          <summary>История наград <span id="ideaHistoryCount" class="fold-count"></span></summary>
+          <ul id="ideaHistory" class="idea-history"></ul>
+        </details>
+        <details class="compose idea-add">
+          <summary>Спрятать новую награду</summary>
+          <form id="ideaForm" class="idea-form" novalidate>
+            <label class="field">
+              <span>Что внутри конверта</span>
+              <textarea id="ideaText" class="input input-letter" rows="3" maxlength="300" placeholder="Например: завтрак в постель"></textarea>
+            </label>
+            <label class="field field-price">
+              <span>Цена в очках</span>
+              <input id="ideaPrice" class="input" type="number" min="1" max="10000" step="5" value="50" inputmode="numeric">
+            </label>
+            <button type="submit" class="btn btn-ink">Запечатать награду</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="block" aria-labelledby="tasksTitle">
+        <div class="block-head">
+          <h2 id="tasksTitle" class="section-title">Задания недели</h2>
+          <p id="weekLabel" class="block-note"></p>
+        </div>
+        <p class="block-lead">Кто первым нажал «Беру» и потом «Выполнено», тот получает очки. Каждый понедельник задания новые.</p>
+        <div id="selfieDailyCard" class="selfie-card-wrap"></div>
+        <ul id="weekTasks" class="task-grid"></ul>
+      </section>
+
+      <section class="block" aria-labelledby="scoreTitle">
+        <h2 id="scoreTitle" class="section-title">Очки</h2>
+        <div id="scoreBoard" class="score-board"></div>
+        <details class="foldable">
+          <summary>История заданий <span id="doneCount" class="fold-count"></span></summary>
+          <ul id="doneList" class="done-list"></ul>
+        </details>
+      </section>
+
+      <section class="block" aria-labelledby="gameTitle">
+        <h2 id="gameTitle" class="section-title">Поймай сердечко</h2>
+        <p class="block-lead">3D-игра: среди перламутровых фигур прячется коралловое сердечко. Лови его, пока идёт время. Сцену можно крутить пальцем или мышью.</p>
+        <div class="game-wrap">
+          <div id="game3d" class="game-canvas"></div>
+          <div class="game-hud" aria-hidden="true">
+            <span class="game-stat">❤ <b id="gameScore">0</b></span>
+            <span class="game-stat">⏱ <b id="gameTimer">30</b></span>
+            <span id="gameBest" class="game-stat game-best"></span>
+          </div>
+          <div id="gameOverlay" class="game-overlay">
+            <p id="gameMsg" class="game-msg">Найди сердечко среди фигур</p>
+            <button id="gameStart" class="btn btn-primary" type="button">Играть</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="calTitleHead">
+        <h2 id="calTitleHead" class="section-title">Наш календарь</h2>
+        <div class="calendar-layout">
+          <div class="glass calendar">
+            <div class="cal-head">
+              <button type="button" id="calPrev" class="cal-arrow" aria-label="Предыдущий месяц">‹</button>
+              <span id="calTitle" class="cal-title" aria-live="polite"></span>
+              <button type="button" id="calNext" class="cal-arrow" aria-label="Следующий месяц">›</button>
+            </div>
+            <div id="calGrid" class="cal-grid"></div>
+          </div>
+
+          <div class="day-panel">
+            <h3 id="dayTitle" class="day-title"></h3>
+            <ul id="dayEvents" class="event-list"></ul>
+            <form id="eventForm" class="glass event-form" novalidate>
+              <div class="event-row">
+                <label class="field">
+                  <span>Что будет</span>
+                  <input id="eventTitle" class="input" maxlength="80" placeholder="Например: каток">
+                </label>
+                <label class="field field-time">
+                  <span>Время</span>
+                  <input id="eventTime" class="input" type="time">
+                </label>
+              </div>
+              <label class="field">
+                <span>Заметка</span>
+                <textarea id="eventNote" class="input" rows="2" maxlength="300" placeholder="Необязательно"></textarea>
+              </label>
+              <button type="submit" class="btn btn-ink">Добавить в календарь</button>
+            </form>
+            <h3 class="day-title day-title-small">Ближайшие планы</h3>
+            <ul id="upcomingList" class="upcoming-list"></ul>
+          </div>
+        </div>
+      </section>
+    </section>
+
     <!-- ===== ДЛЯ НАС ===== -->
     <section class="page page-us" id="page-us" data-page="us" aria-labelledby="usTitle" hidden>
       <div id="loveBg" class="love-bg" aria-hidden="true"></div>
@@ -438,22 +514,28 @@
             <svg class="heart" viewBox="0 0 100 92" aria-hidden="true">
               <defs>
                 <linearGradient id="heartRed" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#F26D86"/>
-                  <stop offset="1" stop-color="#9E1830"/>
+                  <stop offset="0" stop-color="#FF8FA6"/>
+                  <stop offset="0.55" stop-color="#FF5A7A"/>
+                  <stop offset="1" stop-color="#D9265A"/>
                 </linearGradient>
                 <linearGradient id="heartFire" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0" stop-color="#A3120C"/>
-                  <stop offset="0.4" stop-color="#FF4E10">
+                  <stop offset="0" stop-color="#C21E4A"/>
+                  <stop offset="0.4" stop-color="#FF4E6E">
                     <animate attributeName="offset" values="0.35;0.5;0.35" dur="0.9s" repeatCount="indefinite"/>
                   </stop>
-                  <stop offset="0.75" stop-color="#FFA526">
+                  <stop offset="0.75" stop-color="#FFB36B">
                     <animate attributeName="offset" values="0.7;0.82;0.7" dur="0.7s" repeatCount="indefinite"/>
                   </stop>
-                  <stop offset="1" stop-color="#FFE9A3"/>
+                  <stop offset="1" stop-color="#FFF1B8"/>
                 </linearGradient>
+                <radialGradient id="heartGloss" cx="0.32" cy="0.25" r="0.6">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.75"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </radialGradient>
               </defs>
               <path class="heart-red" d="M50 88C21 67 4 50 4 30 4 15.5 15 5 28.5 5 38 5 45.5 10.5 50 18.5 54.5 10.5 62 5 71.5 5 85 5 96 15.5 96 30 96 50 79 67 50 88z" fill="url(#heartRed)"/>
               <path class="heart-fire" d="M50 88C21 67 4 50 4 30 4 15.5 15 5 28.5 5 38 5 45.5 10.5 50 18.5 54.5 10.5 62 5 71.5 5 85 5 96 15.5 96 30 96 50 79 67 50 88z" fill="url(#heartFire)"/>
+              <path d="M50 88C21 67 4 50 4 30 4 15.5 15 5 28.5 5 38 5 45.5 10.5 50 18.5 54.5 10.5 62 5 71.5 5 85 5 96 15.5 96 30 96 50 79 67 50 88z" fill="url(#heartGloss)"/>
               <path class="heart-shine" d="M22 20c-6 2.5-9 8-8.5 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
             </svg>
             <span class="heart-ring" aria-hidden="true"></span>
@@ -468,20 +550,74 @@
         <p id="heartStatus" class="heart-status" aria-live="polite"></p>
       </div>
     </section>
+
+    <!-- ===== ПОЛНОЧЬ ===== -->
+    <section class="page page-midnight" id="page-midnight" data-page="midnight" aria-labelledby="midTitle" hidden>
+      <div id="midLock" class="mid-lock">
+        <div class="moon" aria-hidden="true"><span class="moon-shade"></span></div>
+        <h1 id="midTitle" class="mid-title">Полночь</h1>
+        <p class="mid-lead">Эта комната открывается каждую ночь ровно в 00:00 по Бишкеку и ждёт вас до часу ночи.</p>
+        <p class="mid-count-label">До полуночи</p>
+        <p id="midCountdown" class="mid-count">--:--:--</p>
+        <button type="button" id="midPreview" class="link-btn mid-preview" hidden>Посмотреть заранее — эта кнопка видна только Шерлоку</button>
+      </div>
+
+      <div id="midRoom" class="mid-room" hidden>
+        <div class="mid-window">
+          <div class="mid-chrome">
+            <span class="mid-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mid-file">Language_of_Love <em>— Three.js</em></span>
+            <span class="mid-live">● live</span>
+          </div>
+          <div id="midStage" class="mid-stage">
+            <div id="midCanvas" class="mid-canvas"></div>
+            <div class="mid-stats" aria-live="off">
+              <span class="mid-stat-label">фраз</span>
+              <span class="mid-stat"><b id="midSentences">0</b><small id="midSentencesOf"></small></span>
+              <span class="mid-stat-label">языков</span>
+              <span class="mid-stat"><b id="midLangs">0</b><small id="midLangsOf"></small></span>
+            </div>
+            <div id="midStart" class="mid-start">
+              <button type="button" id="midStartBtn" class="mid-start-btn">
+                <span class="mid-start-rose" aria-hidden="true"></span>
+                Нажми, чтобы начать
+              </button>
+              <p class="mid-start-hint">Включи звук</p>
+            </div>
+            <div class="mid-tools">
+              <button type="button" id="midReplay" class="mid-tool" aria-label="Сначала">↺</button>
+              <button type="button" id="midMute" class="mid-tool" aria-label="Выключить звук">♪</button>
+              <button type="button" id="midFull" class="mid-tool" aria-label="Во весь экран">⤢</button>
+            </div>
+            <p class="mid-legend" aria-hidden="true"><i class="lg-bud"></i>бутон <i class="lg-stem"></i>стебель <i class="lg-bloom"></i>цветение</p>
+          </div>
+          <p id="midCaption" class="mid-caption"></p>
+          <div class="mid-code">
+            <div class="mid-tabs" aria-hidden="true">
+              <span class="is-active">languageData.json</span><span>petalGeometry.js</span><span>wordShaders.js</span>
+            </div>
+            <pre id="midCode" class="mid-pre" aria-label="Код, который пишется"></pre>
+            <div class="mid-status" aria-hidden="true">
+              <span>● live</span><span>JSON</span><span>UTF-8</span><span id="midCursor">Ln 1, Col 1</span>
+            </div>
+          </div>
+        </div>
+        <audio id="midAudio" src="audio/midnight.mp3" loop preload="auto"></audio>
+      </div>
+    </section>
   </div>
 
-  <!-- ОКНО: ДЕЛО РАСКРЫТО -->
-  <dialog id="resultDialog" class="dialog dialog-paper result">
+  <!-- ОКНО: ФИЛЬМ ВЫБРАН -->
+  <dialog id="resultDialog" class="dialog result">
     <span id="resultCaseNo" class="case-tab"></span>
     <div class="result-grid">
       <div class="poster-frame">
-        <svg class="clip" viewBox="0 0 24 60" aria-hidden="true"><path d="M8 52V12a6 6 0 0 1 12 0v36a9 9 0 0 1-18 0V18" fill="none" stroke="#8C8F99" stroke-width="3" stroke-linecap="round"/></svg>
         <img id="resultPoster" class="poster-img" alt="" hidden>
         <div id="resultPosterEmpty" class="poster-empty">Ищем афишу…</div>
-        <span class="stamp result-stamp" aria-hidden="true">Раскрыто</span>
+        <span class="stamp result-stamp" aria-hidden="true">Выбрано</span>
       </div>
       <div class="result-body">
-        <p class="result-kicker">Дело раскрыто. Сегодня смотрим</p>
+        <p class="result-kicker">Колесо решило. Сегодня смотрим</p>
         <h2 id="resultTitle" class="result-title"></h2>
         <p id="resultYear" class="result-year"></p>
         <p id="resultMeta" class="result-meta"></p>
@@ -495,7 +631,20 @@
     </div>
     <div class="actions actions-row">
       <button type="button" id="acceptBtn" class="btn btn-ink">Смотрим этот</button>
-      <button type="button" id="respinBtn" class="btn btn-ghost-ink">Крутить заново</button>
+      <button type="button" id="respinBtn" class="btn btn-ghost">Крутить заново</button>
+    </div>
+  </dialog>
+
+  <!-- ОКНО: ПИСЬМО -->
+  <dialog id="letterDialog" class="dialog letter-dialog">
+    <div id="letterStage" class="letter-stage"></div>
+    <div id="letterPaper" class="letter-paper" hidden>
+      <p id="letterFrom" class="letter-from"></p>
+      <p id="letterBody" class="letter-body"></p>
+      <p id="letterMeta" class="letter-meta"></p>
+    </div>
+    <div class="actions actions-row">
+      <button type="button" id="letterClose" class="btn btn-primary">Закрыть</button>
     </div>
   </dialog>
 
@@ -588,6 +737,11 @@
         <span>Напоминать о кадре дня при заходе на сайт</span>
       </label>
 
+      <label class="check">
+        <input type="checkbox" id="introToggle">
+        <span>Показывать 3D-заставку при входе</span>
+      </label>
+
       <div class="field backup-box">
         <span>Резервная копия</span>
         <p id="backupInfo" class="hint"></p>
@@ -602,7 +756,7 @@
       </div>
 
       <details id="peekBox" class="peek">
-        <summary>Подсмотреть картотеку</summary>
+        <summary>Подсмотреть спрятанные фильмы</summary>
         <p class="hint">Здесь видны все спрятанные фильмы. Пригодится, если что-то добавили по ошибке.</p>
         <ul id="poolList" class="list"></ul>
       </details>
@@ -621,10 +775,12 @@
   <script src="js/util.js"></script>
   <script src="js/store.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/wheel.js"></script>
   <script src="js/movieinfo.js"></script>
   <script src="js/backup.js"></script>
   <script src="js/youtube.js"></script>
+  <script src="js/library.js"></script>
   <script src="js/chat.js"></script>
   <script src="js/rtc.js"></script>
   <script src="js/kino.js"></script>
@@ -633,8 +789,19 @@
   <script src="js/frame.js"></script>
   <script src="js/cinema.js"></script>
   <script src="js/music.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/love-data.js"></script>
+  <script src="js/midnight.js"></script>
   <script src="js/app.js"></script>
   <script src="js/game.js"></script>
-  <script type="module" src="js/three-hero.js"></script>
+  <script type="module" src="js/bg3d.js"></script>
+  <script>
+  if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div');
+    b.textContent = 'Сайт открыт как файл с компьютера: 3D, кинотеатр, музыка и полночная комната так не работают. Загрузите файлы на GitHub и откройте сайт по ссылке github.io.';
+    b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:12px 16px;background:#6B4CF5;color:#fff;font:14px/1.4 sans-serif;text-align:center';
+    document.body.appendChild(b);
+  });
+  </script>
 </body>
 </html>

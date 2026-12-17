@@ -14,7 +14,8 @@
     role: 'kinokoleso:role',
     room: 'kinokoleso:room',
     sound: 'kinokoleso:sound',
-    legacyName: 'kinokoleso:name' // имя из первой версии сайта
+    legacyName: 'kinokoleso:name', // имя из первой версии сайта
+    intro: 'kinokoleso:intro'
   };
   const ROOM_RE = /^[A-Za-z0-9_-]{12,64}$/;
   const ONLINE_MS = 150 * 1000; // «в сети», если заходил(а) последние 2,5 минуты
@@ -57,6 +58,10 @@
     notifyToggle: $('#notifyToggle'),
     peekBox: $('#peekBox'),
     leaveBtn: $('#leaveBtn'),
+    introToggle: $('#introToggle'),
+    intro: $('#intro'),
+    introSkip: $('#introSkip'),
+    introSub: $('#introSub'),
 
     dust: $('#dust')
   };
@@ -104,6 +109,7 @@
   async function enter() {
     el.setup.hidden = true;
     el.app.hidden = false;
+    playIntro();
     el.errorBanner.hidden = true;
 
     if (window.Store.configMissing) {
@@ -132,6 +138,8 @@
     KD.frame.start(app.store);
     KD.cinema.start(app.store);
     KD.music.start(app.store);
+    KD.home.start(app.store);
+    KD.midnight.start(app.store);
     startPresence();
     checkBackupReminder();
   }
@@ -144,19 +152,19 @@
     KD.frame.stop();
     KD.cinema.stop();
     KD.music.stop();
+    KD.home.stop();
+    KD.midnight.stop();
     if (app.store) app.store.disconnect();
     app.store = null;
   }
 
   /* =================== Меню и разделы =================== */
 
+  const ROUTES = ['kino', 'corner', 'us', 'frame', 'cinema', 'music', 'midnight'];
+
   function routeFromHash() {
-    if (location.hash === '#/corner') return 'corner';
-    if (location.hash === '#/us') return 'us';
-    if (location.hash === '#/frame') return 'frame';
-    if (location.hash === '#/cinema') return 'cinema';
-    if (location.hash === '#/music') return 'music';
-    return 'kino';
+    const name = location.hash.replace(/^#\/?/, '');
+    return ROUTES.includes(name) ? name : 'home';
   }
 
   function applyRoute() {
@@ -262,6 +270,7 @@
     el.notifyToggle.checked = 'Notification' in window && Notification.permission === 'granted' && saved.get('kinokoleso:notify') === 'on';
     el.notifyToggle.disabled = !('Notification' in window) || Notification.permission === 'denied';
     el.peekBox.open = false;
+    el.introToggle.checked = saved.get(KEYS.intro) !== 'off';
     el.copyLinkBtn.textContent = 'Скопировать ссылку для второго';
     bk.info.textContent = backupInfoText();
     bk.status.textContent = '';
@@ -282,6 +291,7 @@
     e.preventDefault();
     const picked = $('input[name="settingsRole"]:checked', el.settingsForm);
     KD.sound.enabled = el.soundToggle.checked;
+    saved.set(KEYS.intro, el.introToggle.checked ? 'on' : 'off');
     saved.set(KEYS.sound, KD.sound.enabled ? 'on' : 'off');
 
     if (el.notifyToggle.checked && 'Notification' in window) {
@@ -299,6 +309,8 @@
       KD.kino.render();
       KD.corner.renderAll();
       KD.us.update();
+      KD.home.render();
+      KD.midnight.update();
     }
     el.settingsDialog.close();
   });
@@ -384,6 +396,50 @@
       bk.status.textContent = err.code ? KD.errorText(err) : err.message;
     }
   });
+
+
+  /* =================== 3D-заставка при входе =================== */
+  // Показывается один раз за сеанс (и не показывается, если выключена
+  // в настройках или в системе включено «уменьшить движение»).
+  // Саму 3D-сцену рисует js/intro.js; если он не загрузится, заставка
+  // всё равно аккуратно покажет надпись и исчезнет.
+
+  const INTRO_MS = 5600;
+  let introTimers = [];
+
+  function playIntro() {
+    let seen = false;
+    try { seen = sessionStorage.getItem('kd:introSeen') === '1'; } catch (e) { /* нет хранилища */ }
+    if (seen || KD.reduceMotion || saved.get(KEYS.intro) === 'off') return;
+    try { sessionStorage.setItem('kd:introSeen', '1'); } catch (e) { /* ничего */ }
+
+    const other = KD.otherRole(app.role);
+    el.introSub.textContent = 'и ' + KD.roleName(other) + ' рядом';
+    el.intro.hidden = false;
+    el.intro.classList.remove('is-leaving', 'show-title');
+    KD.introRun = true;
+    if (KD.intro3d) KD.intro3d.start();
+    else import('./intro.js').catch(() => {});
+
+    introTimers.push(setTimeout(() => el.intro.classList.add('show-title'), 2600));
+    introTimers.push(setTimeout(finishIntro, INTRO_MS));
+  }
+
+  function finishIntro() {
+    introTimers.forEach(clearTimeout);
+    introTimers = [];
+    if (el.intro.hidden) return;
+    el.intro.classList.add('is-leaving');
+    setTimeout(() => {
+      el.intro.hidden = true;
+      KD.introRun = false;
+      if (KD.intro3d) KD.intro3d.stop();
+    }, 900);
+  }
+
+  KD.finishIntro = finishIntro;
+  el.introSkip.addEventListener('click', finishIntro);
+  el.intro.addEventListener('click', (e) => { if (e.target !== el.introSkip) finishIntro(); });
 
   /* =================== Фон: пылинки в свете фонаря =================== */
 

@@ -43,6 +43,27 @@
   const chat = KD.makeChat({ list: el.chatList, form: el.chatForm, input: el.chatInput }, 'cinemaChat');
   const voice = KD.makeVoice('cinema', { btn: el.voiceBtn, status: el.voiceStatus, audio: el.voiceAudio });
 
+  // Избранное и история
+  const lib = KD.makeLibrary({
+    col: 'cinemaLib',
+    host: $('#cinemaLib'),
+    favBtn: $('#cinemaFavBtn'),
+    icon: '▶',
+    onPlay: (i) => { setVideo(i.play); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+
+  function libItem(info) {
+    const kind = info.kind;
+    const src = info.src;
+    return {
+      key: KD.libKey(kind, src),
+      title: info.title || (kind === 'youtube' ? 'Ролик YouTube' : kind === 'video' ? 'Видео' : hostOf(src)),
+      sub: kind === 'youtube' ? 'YouTube' : kind === 'video' ? 'видео по ссылке' : hostOf(src),
+      thumb: kind === 'youtube' ? KD.ytThumb(src) : '',
+      play: { kind, src, title: info.title || '' }
+    };
+  }
+
   /* ---------- Что за ссылка ---------- */
 
   function classify(raw) {
@@ -70,6 +91,7 @@
 
   function setVideo(info) {
     broadcast({ kind: info.kind, src: info.src, title: info.title || '', state: 'paused', time: 0 });
+    lib.remember(libItem(info));
   }
 
   /* ---------- Приём состояния ---------- */
@@ -79,6 +101,7 @@
     store = s;
     chat.start(s);
     voice.attach(s);
+    lib.start(s);
     unsub = store.watch('cinema', (list) => {
       const now = list.find((d) => d.id === 'now');
       if (now) applyRemote(now);
@@ -90,6 +113,7 @@
     unsub = null;
     chat.stop();
     voice.stop();
+    lib.stop();
     clearInterval(heartbeat);
     heartbeat = null;
     destroyYt();
@@ -118,6 +142,7 @@
 
     el.nowTitle.textContent = now.title || (now.kind === 'youtube' ? 'Ролик YouTube' : now.kind === 'video' ? 'Видео' : now.src || '');
     showMode(now.kind);
+    if (now.kind && now.src) lib.setCurrent(libItem(now));
 
     if (now.kind === 'youtube') {
       applyYouTube(now, changedSrc);
@@ -148,18 +173,33 @@
       if (!ytPlayer) {
         ytCreating = true;
         ytPlayer = await KD.youtube.createPlayer(el.player, now.src, {
-          onReady: () => { ytCreating = false; syncYt(now); },
+          onReady: () => { ytCreating = false; syncYt(now); fillYtTitle(); },
           onStateChange: onYtState,
           onError: onYtError
         });
         return;
       }
-      if (changedSrc) { applyingRemote = true; ytPlayer.loadVideoById(now.src); }
+      if (changedSrc) { applyingRemote = true; ytPlayer.loadVideoById(now.src); fillYtTitle(); }
       syncYt(now);
     } catch (e) {
       ytCreating = false;
       el.hint.textContent = KD.errorText(e);
     }
+  }
+
+  // Ссылка без названия: берём настоящее название ролика у плеера
+  function fillYtTitle() {
+    const src = current && current.kind === 'youtube' && !current.title ? current.src : null;
+    if (!src) return;
+    setTimeout(() => {
+      const d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+      if (!d || !d.title || (d.video_id && d.video_id !== src)) return;
+      lib.updateTitle(KD.libKey('youtube', src), d.title, d.author ? 'YouTube, ' + d.author : null);
+      if (current && current.kind === 'youtube' && current.src === src && !current.title) {
+        el.nowTitle.textContent = d.title;
+        if (current.by === me()) broadcast({ title: d.title });
+      }
+    }, 800);
   }
 
   // Некоторые ролики запрещено встраивать — честно предлагаем смотреть по ссылке

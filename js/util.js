@@ -21,6 +21,7 @@
   KD.otherRole = (id) => (id === 'sherlock' ? 'watson' : 'sherlock');
   KD.roleName = (id) => (KD.ROLES[id] ? KD.ROLES[id].name : id || '');
   KD.roleDative = (id) => (KD.ROLES[id] ? KD.ROLES[id].dative : id || '');
+  KD.roleGenitive = (id) => ({ sherlock: 'Шерлока', watson: 'Ватсона' }[id] || id || '');
 
   KD.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -277,7 +278,7 @@
   'use strict';
   const KD = window.KD;
   if (KD.reduceMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const SEL = '.task, .envelope, .case, .score, .add-card';
+  const SEL = '.env3d, .task, .case, .score, .add-card, .tcard:not(.night-card)';
   let current = null;
 
   function reset(card) {

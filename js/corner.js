@@ -481,25 +481,30 @@
       frag.append(make('li', 'empty-note', 'Все награды уже куплены — загляните в «Историю наград» ниже.'));
     }
 
-    closed.forEach((idea) => {
-      const li = make('li', 'envelope');
-      const seal = make('span', 'seal', '221');
-      seal.setAttribute('aria-hidden', 'true');
-      const body = make('div', 'envelope-body');
-      body.append(
-        make('span', 'envelope-title', 'Тайная награда'),
-        make('span', 'envelope-price', KD.points(idea.price)),
-        make('span', 'envelope-meta', 'Спрятал(а) ' + KD.roleName(idea.by))
-      );
-      const actions = make('div', 'envelope-actions');
+    const tones = ['coral', 'violet', 'gold', 'mint'];
+    closed.forEach((idea, i) => {
+      const li = make('li', 'idea');
+      const env = KD.fx.envelope({
+        tone: tones[KD.hashString(idea.id || String(i)) % tones.length],
+        seal: '♥',
+        title: KD.points(idea.price),
+        sub: 'спрятал(а) ' + KD.roleName(idea.by),
+        letter: ''
+      });
+      const meta = make('span', 'idea-meta', 'Тайная награда');
+      const actions = make('div', 'idea-actions');
       const buy = make('button', 'btn btn-small btn-ink');
       buy.type = 'button';
       if (balance >= idea.price) {
         buy.textContent = 'Купить за ' + idea.price;
-        KD.armButton(buy, 'Точно купить?', () => KD.run(
-          store.update('ideas', idea.id, { boughtBy: me(), boughtAt: SERVER() }),
-          'Награда открыта!'
-        ));
+        KD.armButton(buy, 'Точно купить?', async () => {
+          buy.disabled = true;
+          await env.open(idea.text);
+          await KD.run(
+            store.update('ideas', idea.id, { boughtBy: me(), boughtAt: SERVER() }),
+            'Конверт открыт: ' + idea.text
+          );
+        });
       } else {
         buy.textContent = 'Нужно ещё ' + (idea.price - balance);
         buy.disabled = true;
@@ -511,8 +516,7 @@
         KD.armButton(del, 'Точно убрать?', () => KD.run(store.remove('ideas', idea.id)));
         actions.append(del);
       }
-      body.append(actions);
-      li.append(seal, body);
+      li.append(env, meta, actions);
       frag.append(li);
     });
 

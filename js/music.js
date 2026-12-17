@@ -47,11 +47,32 @@
   const chat = KD.makeChat({ list: el.chatList, form: el.chatForm, input: el.chatInput }, 'musicChat');
   const voice = KD.makeVoice('music', { btn: el.voiceBtn, status: el.voiceStatus, audio: el.voiceAudio });
 
+  // Избранное и история
+  const PLACEHOLDER = 'Трек YouTube';
+  const lib = KD.makeLibrary({
+    col: 'musicLib',
+    host: $('#musicLib'),
+    favBtn: $('#musicFavBtn'),
+    icon: '♪',
+    onPlay: (i) => setTrack(i.play)
+  });
+
+  function libItem(it) {
+    return {
+      key: KD.libKey('youtube', it.id),
+      title: it.title || PLACEHOLDER,
+      sub: it.channel || '',
+      thumb: it.thumb || KD.ytThumb(it.id),
+      play: { id: it.id, title: it.title || PLACEHOLDER, channel: it.channel || '', thumb: it.thumb || '' }
+    };
+  }
+
   function start(s) {
     stop();
     store = s;
     chat.start(s);
     voice.attach(s);
+    lib.start(s);
     unsub = store.watch('music', (list) => {
       const now = list.find((d) => d.id === 'now');
       if (now) { applyRemote(now); maybeNotify(now); }
@@ -63,6 +84,7 @@
     unsub = null;
     chat.stop();
     voice.stop();
+    lib.stop();
     clearInterval(heartbeat);
     heartbeat = null;
     if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
@@ -100,6 +122,7 @@
 
   function setTrack(it) {
     broadcast({ videoId: it.id, title: it.title, channel: it.channel || '', cover: it.thumb || '', state: 'playing', time: 0 });
+    lib.remember(libItem(it));
   }
 
   function targetTime(now) {
@@ -121,24 +144,41 @@
     el.playBtn.setAttribute('aria-label', now.state === 'playing' ? 'Пауза' : 'Играть');
 
     if (!now.videoId) return;
+    lib.setCurrent(libItem({ id: now.videoId, title: now.title, channel: now.channel, thumb: now.cover }));
     try {
       if (creating) return;
       if (!ytPlayer) {
         creating = true;
         ytPlayer = await KD.youtube.createPlayer(el.player, now.videoId, {
-          onReady: () => { ready = true; creating = false; sync(now); },
+          onReady: () => { ready = true; creating = false; sync(now); fillTitle(); },
           onStateChange: onState,
           onError: onErr
         });
         return;
       }
       if (!ready) return;
-      if (changed) { applyingRemote = true; ytPlayer.loadVideoById(now.videoId); }
+      if (changed) { applyingRemote = true; ytPlayer.loadVideoById(now.videoId); fillTitle(); }
       sync(now);
     } catch (e) {
       creating = false;
       el.channel.textContent = KD.errorText(e);
     }
+  }
+
+  // Вставили ссылку — название песни узнаём у плеера
+  function fillTitle() {
+    const id = current && current.title === PLACEHOLDER ? current.videoId : null;
+    if (!id) return;
+    setTimeout(() => {
+      const d = ytPlayer && ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+      if (!d || !d.title || (d.video_id && d.video_id !== id)) return;
+      lib.updateTitle(KD.libKey('youtube', id), d.title, d.author || '');
+      if (current && current.videoId === id && current.title === PLACEHOLDER) {
+        el.title.textContent = d.title;
+        el.channel.textContent = d.author || '';
+        if (current.by === me()) broadcast({ title: d.title, channel: d.author || '' });
+      }
+    }, 800);
   }
 
   function onErr() {
@@ -206,7 +246,7 @@
 
     const id = KD.youtube.parseId(raw);
     if (id) {
-      setTrack({ id, title: 'Трек YouTube', channel: '', thumb: '' });
+      setTrack({ id, title: PLACEHOLDER, channel: '', thumb: '' });
       el.input.value = '';
       return;
     }

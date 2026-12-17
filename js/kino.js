@@ -289,7 +289,7 @@
     st.candidates = [];
     st.candIndex = 0;
 
-    el.resultCaseNo.textContent = 'Дело № ' + (getWatched().length + 1);
+    el.resultCaseNo.textContent = 'Фильм № ' + (getWatched().length + 1);
     el.resultTitle.textContent = movie.title;
     el.resultMeta.textContent = 'Спрятал(а) ' + movie.addedBy + ', ' + KD.formatDay(movie.addedAt);
     el.resultKp.href = KD.movieInfo.kinopoiskUrl(movie.title);
@@ -371,7 +371,7 @@
     if (c && !movie.info) {
       patch.info = { title: c.title, year: c.year || null, poster: c.poster || null, url: c.url || null };
     }
-    KD.run(store.update('movies', movie.id, patch), 'Дело закрыто. Фильм в «Раскрытых делах»');
+    KD.run(store.update('movies', movie.id, patch), 'Отличный выбор! Фильм в списке «Уже посмотрели»');
   });
 
   el.respinBtn.addEventListener('click', () => {

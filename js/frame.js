@@ -122,7 +122,7 @@
       run: openCamera
     });
     if ('Notification' in window && Notification.permission === 'granted' && KD.saved.get('kinokoleso:notify') === 'on') {
-      try { new Notification('Кинодетектив', { body: 'Пора сделать кадр дня 📸' }); } catch (e) { /* ignore */ }
+      try { new Notification('Шерлок + Ватсон', { body: 'Пора сделать кадр дня 📸' }); } catch (e) { /* ignore */ }
     }
   }
 

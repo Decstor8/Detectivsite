@@ -10,15 +10,15 @@
 
   const TAU = Math.PI * 2;
 
-  // Бархат кинозала, пергамент, лондонская ночь, латунь
+  // Фиолетовый, коралл, мята, сливочный — палитра сайта
   const SEGMENTS = [
-    { fill: '#8E2A3B', text: '#F3E7CC' },
-    { fill: '#E9DBBB', text: '#2A2130' },
-    { fill: '#2C3B60', text: '#F3E7CC' },
-    { fill: '#C69A4A', text: '#2A2130' }
+    { fill: '#6B4CF5', text: '#FFFFFF' },
+    { fill: '#FFD46B', text: '#1D1538' },
+    { fill: '#FF5A7A', text: '#FFFFFF' },
+    { fill: '#BFF1E1', text: '#1D1538' }
   ];
-  const INK = '#15111B';
-  const BRASS = '#C9A15A';
+  const INK = '#1D1538';
+  const BRASS = '#FFFFFF';
   const BULBS = 28;
 
   class Wheel {
@@ -85,12 +85,12 @@
       ctx.beginPath();
       ctx.arc(c, c, c - 1, 0, TAU);
       const wood = ctx.createRadialGradient(c, c, r, c, c, c);
-      wood.addColorStop(0, '#231a22');
-      wood.addColorStop(1, '#100c14');
+      wood.addColorStop(0, '#FFFFFF');
+      wood.addColorStop(1, '#E3DCF5');
       ctx.fillStyle = wood;
       ctx.fill();
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(201, 161, 90, 0.55)';
+      ctx.strokeStyle = 'rgba(107, 76, 245, 0.25)';
       ctx.beginPath();
       ctx.arc(c, c, c - 2, 0, TAU);
       ctx.stroke();
@@ -100,12 +100,12 @@
       if (!this.count) {
         ctx.beginPath();
         ctx.arc(c, c, r, 0, TAU);
-        ctx.fillStyle = '#1D2238';
+        ctx.fillStyle = '#F4F1FB';
         ctx.fill();
         ctx.setLineDash([5, 9]);
         ctx.beginPath();
         ctx.arc(c, c, r * 0.76, 0, TAU);
-        ctx.strokeStyle = 'rgba(201, 161, 90, 0.45)';
+        ctx.strokeStyle = 'rgba(107, 76, 245, 0.35)';
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -125,14 +125,14 @@
         // Объём: лёгкое затемнение к краю
         const shade = ctx.createRadialGradient(c, c, r * 0.35, c, c, r);
         shade.addColorStop(0, 'rgba(0,0,0,0)');
-        shade.addColorStop(1, 'rgba(0,0,0,0.28)');
+        shade.addColorStop(1, 'rgba(29,21,56,0.16)');
         ctx.beginPath();
         ctx.arc(c, c, r, 0, TAU);
         ctx.fillStyle = shade;
         ctx.fill();
 
         if (this.count > 1) {
-          ctx.strokeStyle = 'rgba(21, 17, 27, 0.85)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
           ctx.lineWidth = Math.max(1.5, size * 0.005);
           for (let k = 0; k < this.count; k++) {
             const a = startOf(k);
@@ -145,7 +145,7 @@
 
         if (seg > 0.14) {
           const fontSize = Math.min(r * 0.2, seg * r * 0.48);
-          ctx.font = '700 ' + fontSize + 'px "Old Standard TT", Georgia, serif';
+          ctx.font = '700 ' + fontSize + 'px "Unbounded", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (let k = 0; k < this.count; k++) {
@@ -177,8 +177,8 @@
       ctx.strokeStyle = BRASS;
       ctx.stroke();
       const lens = ctx.createRadialGradient(c - hub * 0.3, c - hub * 0.3, hub * 0.05, c, c, hub * 0.75);
-      lens.addColorStop(0, 'rgba(255, 240, 210, 0.55)');
-      lens.addColorStop(1, 'rgba(255, 240, 210, 0)');
+      lens.addColorStop(0, 'rgba(255, 255, 255, 0.5)');
+      lens.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.beginPath();
       ctx.arc(c, c, hub * 0.72, 0, TAU);
       ctx.fillStyle = lens;
@@ -198,12 +198,12 @@
         ctx.beginPath();
         ctx.arc(c + Math.cos(a) * radius, c + Math.sin(a) * radius, bulbR, 0, TAU);
         if (on) {
-          ctx.shadowColor = 'rgba(255, 190, 100, 0.95)';
+          ctx.shadowColor = 'rgba(255, 90, 122, 0.9)';
           ctx.shadowBlur = this.spinning ? rim * 0.9 : rim * 0.5;
-          ctx.fillStyle = '#FFD99A';
+          ctx.fillStyle = '#FF8DA3';
         } else {
           ctx.shadowBlur = 0;
-          ctx.fillStyle = '#4A3A2A';
+          ctx.fillStyle = '#D9D2EE';
         }
         ctx.fill();
       }

@@ -1,6 +1,6 @@
 /* =========================================================
    МИНИ-ИГРА «ОХОТА ЗА УЛИКАМИ» (настоящий 3D, Three.js)
-   Среди золотых улик прячется рубиновое сердечко — его нужно
+   Среди перламутровых фигур прячется коралловое сердечко — его нужно
    поймать за отведённое время. Сцену можно крутить пальцем.
    Three.js грузится только при первом запуске игры.
    ========================================================= */
@@ -56,12 +56,20 @@
   }
 
   function makeDecoy() {
-    const geo = new THREE.IcosahedronGeometry(0.33, 0);
-    const mat = new THREE.MeshStandardMaterial({ color: 0xE9B562, metalness: 0.4, roughness: 0.35, emissive: 0x3a2a0a, emissiveIntensity: 0.4, flatShading: true });
+    // Перламутровые фигуры-обманки: разные формы и пастельные цвета
+    const shapes = [
+      () => new THREE.IcosahedronGeometry(0.33, 0),
+      () => new THREE.TorusGeometry(0.24, 0.1, 12, 24),
+      () => new THREE.OctahedronGeometry(0.34, 0),
+      () => new THREE.CapsuleGeometry(0.14, 0.3, 4, 10)
+    ];
+    const colors = [0xB9A6FF, 0x9FE7D0, 0xFFE08A, 0xCFC4FF, 0xFFD0BD];
+    const geo = shapes[Math.floor(Math.random() * shapes.length)]();
+    const mat = new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)], metalness: 0.15, roughness: 0.3, emissive: 0x2a2050, emissiveIntensity: 0.12, flatShading: true });
     return new THREE.Mesh(geo, mat);
   }
   function makeHeart() {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xE0566F, metalness: 0.3, roughness: 0.25, emissive: 0x6a0f22, emissiveIntensity: 0.7 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xFF5A7A, metalness: 0.2, roughness: 0.22, emissive: 0x8a1030, emissiveIntensity: 0.55 });
     return new THREE.Mesh(buildHeartGeo(), mat);
   }
 
@@ -85,7 +93,7 @@
     if (loaded) return true;
     try {
       THREE = await import('./vendor/three.module.min.js');
-    } catch (e) { el.msg.textContent = 'Не удалось загрузить 3D'; return false; }
+    } catch (e) { el.msg.textContent = location.protocol === 'file:' ? '3D-игра работает только на опубликованном сайте (по ссылке github.io), а не при открытии файла с компьютера.' : 'Не удалось загрузить 3D. Обновите страницу.'; return false; }
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     } catch (e) { el.msg.textContent = 'Ваш браузер не поддерживает 3D'; return false; }
@@ -101,9 +109,9 @@
     group = new THREE.Group();
     scene.add(group);
 
-    scene.add(new THREE.HemisphereLight(0xfff0cf, 0x241a33, 1.1));
-    const key = new THREE.PointLight(0xffd9a0, 2.4, 60); key.position.set(4, 5, 6); scene.add(key);
-    const rim = new THREE.PointLight(0x46c79a, 1.4, 60); rim.position.set(-5, -3, 3); scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xC9BCFF, 1.6));
+    const key = new THREE.PointLight(0xffffff, 2.6, 60); key.position.set(4, 5, 6); scene.add(key);
+    const rim = new THREE.PointLight(0xFFB79C, 1.6, 60); rim.position.set(-5, -3, 3); scene.add(rim);
 
     raycaster = new THREE.Raycaster();
     pointer = new THREE.Vector2();
@@ -165,8 +173,9 @@
   function step(ts) {
     if (!running) return;
     requestAnimationFrame(step);
-    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0; lastTs = ts;
-    timeAcc += dt;
+    const real = lastTs ? (ts - lastTs) / 1000 : 0; lastTs = ts;
+    const dt = Math.min(0.05, real);
+    timeAcc += Math.min(real, 0.5); // таймер идёт по настоящему времени, даже если кадров мало
     timeLeft = Math.max(0, ROUND - Math.floor(timeAcc));
     el.timer.textContent = String(timeLeft);
     items.forEach((it) => {
@@ -209,7 +218,7 @@
 
   // Остановить игру при уходе со страницы (экономим батарею)
   window.addEventListener('hashchange', () => {
-    if (location.hash !== '#/corner' && running) { running = false; el.start.textContent = 'Играть'; el.overlay.hidden = false; el.msg.textContent = 'Найдите сердечко среди улик'; }
+    if (location.hash !== '#/corner' && running) { running = false; el.start.textContent = 'Играть'; el.overlay.hidden = false; el.msg.textContent = 'Найди сердечко среди фигур'; }
   });
 
   const best = Number(KD.saved.get(BEST_KEY)) || 0;

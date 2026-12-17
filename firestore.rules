@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Правила для сайта «Кинодетектив», версия 3 (с восстановлением из копии).
+// Правила для сайта «Шерлок + Ватсон», версия 5 (вопрос дня, настроение, письма в будущее).
 // Скопируйте этот файл целиком в Firebase → Firestore → Rules → Publish.
 //
 // Всё хранится по пути rooms/{код пары}/... Доступ есть только у того,
@@ -62,12 +62,14 @@ service cloud.firestore {
     }
 
     // Кто в сети, задания, награды, календарь, сердце,
-    // кинотеатр и музыка (синхронизация, чаты, голосовое рукопожатие)
+    // кинотеатр и музыка (синхронизация, чаты, голосовое рукопожатие),
+    // вопрос дня, настроение, письма в будущее, избранное и история
     match /rooms/{room}/{section}/{docId} {
       allow read, write: if validRoom(room)
         && section in ['members', 'tasks', 'ideas', 'events', 'state',
                        'cinema', 'cinemaChat', 'music', 'musicChat',
-                       'voice-cinema', 'voice-cinema-ice', 'voice-music', 'voice-music-ice'];
+                       'voice-cinema', 'voice-cinema-ice', 'voice-music', 'voice-music-ice',
+                       'answers', 'moods', 'letters', 'cinemaLib', 'musicLib'];
     }
   }
 }
