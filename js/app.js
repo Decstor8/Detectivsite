@@ -419,7 +419,7 @@
     el.intro.classList.remove('is-leaving', 'show-title');
     KD.introRun = true;
     if (KD.intro3d) KD.intro3d.start();
-    else import('./intro.js?v=5.4').catch(() => {});
+    else import('./intro.js?v=5.5').catch(() => {});
 
     introTimers.push(setTimeout(() => el.intro.classList.add('show-title'), 2600));
     introTimers.push(setTimeout(finishIntro, INTRO_MS));

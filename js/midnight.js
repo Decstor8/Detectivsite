@@ -499,6 +499,8 @@
     const petalMesh = new THREE.Mesh(petalGeo, petalMat);
     petalMesh.frustumCulled = false;
     petalMesh.renderOrder = 1;
+    // Цветок только из слов: поверхность лепестков не рисуем, она лишь задаёт форму
+    petalMesh.visible = false;
     root.add(petalMesh);
 
     // Светлая кромка лепестков
@@ -534,6 +536,7 @@
     const edges = new THREE.LineSegments(edgeGeo, edgeMat);
     edges.frustumCulled = false;
     edges.renderOrder = 2;
+    edges.visible = false;
     root.add(edges);
 
     /* ---- Стебель ---- */
@@ -549,6 +552,7 @@
     const stemMat = new THREE.MeshBasicMaterial({ color: 0x0f6b45, transparent: true, opacity: 0, depthWrite: true });
     const stem = new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 80, 0.075, 10), stemMat);
     stem.renderOrder = 0;
+    stem.visible = false; // стебель тоже только из слов
     root.add(stem);
 
     // Чашелистики под цветком и зелёная серединка
@@ -685,7 +689,7 @@
     const spotRU = heroSpot(HERO_RU);
 
     /* ---- Слова: летят и ложатся на лепестки и стебель ---- */
-    const N = small ? 14000 : 22000;
+    const N = small ? 17000 : 28000;
     const geo = new THREE.InstancedBufferGeometry();
     const plane = new THREE.PlaneGeometry(1, 1);
     geo.index = plane.index;
@@ -705,7 +709,8 @@
       return [r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) - 5, r * Math.sin(ph) * Math.sin(th)];
     }
     function set3(a, i, v) { a[i * 3] = v[0]; a[i * 3 + 1] = v[1]; a[i * 3 + 2] = v[2]; }
-    const pink = [new THREE.Color(0xFF86B4), new THREE.Color(0xFFD0E2), new THREE.Color(0xE05A92)];
+    const pink = [new THREE.Color(0xFF86B4), new THREE.Color(0xFFC6DC), new THREE.Color(0xE05A92)];
+    const deepRose = new THREE.Color(0x8E1E4E);
     const mint = [new THREE.Color(0x7DFFC0), new THREE.Color(0xC2FFE0)];
     const tmp = new THREE.Color();
 
@@ -720,13 +725,14 @@
       aParams[i * 4 + 2] = c.w / CELL_H;
       aMisc[i * 4] = swirl;
       aMisc[i * 4 + 1] = rnd() * 6.283;
+      aMisc[i * 4 + 3] = 1; // яркость слова
       tmp.copy(colorA).lerp(colorB, mixT);
       set3(aColor, i, [tmp.r, tmp.g, tmp.b]);
       delays[i] = delay;
     }
     const lang = () => Math.floor(rnd() * LOVE.length);
 
-    const nStem = Math.round(N * 0.09);
+    const nStem = Math.round(N * 0.1);
     const nDust = Math.round(N * 0.04);
     const nPetal = N - nStem - nDust;
     let i = 0;
@@ -737,14 +743,14 @@
       const p = stemCurve.getPoint(s);
       const t = stemCurve.getTangent(s);
       const th = rnd() * Math.PI * 2;
-      const off = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(0.082);
+      const off = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(0.03 + rnd() * 0.06);
       set3(aStart, i, startPos());
       aPet[i * 4] = -1;
       set3(aPos, i, [p.x + off.x, p.y, p.z + off.z]);
       set3(aR, i, [t.x, t.y, t.z]);
       set3(aU, i, [-Math.sin(th), 0, Math.cos(th)]);
       aParams[i * 4 + 3] = 1;
-      setWord(i, lang(), 0.05 + rnd() * 0.015, 0.3 + s * 3.2 + rnd() * 0.7, 2 + rnd() * 3, mint[0], mint[1], rnd() * 0.5);
+      setWord(i, lang(), 0.045 + rnd() * 0.015, 0.3 + s * 3.2 + rnd() * 0.7, 2 + rnd() * 3, mint[0], mint[1], rnd() * 0.5);
     }
 
     // слова на лепестках, по площади лепестка
@@ -760,11 +766,14 @@
       const ROWS = 20 + Math.round(p.f * 24);
       const u = Math.min(0.99, 0.05 + (Math.floor(Math.pow(rnd(), 0.8) * ROWS) + 0.5 + (rnd() - 0.5) * 0.5) / ROWS * 0.94);
       aUVw[i * 2] = u;
-      aUVw[i * 2 + 1] = (rnd() * 2 - 1) * 0.94;
+      const vv = (rnd() * 2 - 1) * 0.96;
+      aUVw[i * 2 + 1] = vv;
       aParams[i * 4 + 3] = 1;
       const pc = rnd();
-      setWord(i, lang(), 0.046 + rnd() * 0.012 + p.f * 0.022, p.delay - 1.2 + rnd() * 2.2 + u * 0.6, 2.5 + rnd() * 3.5,
-        pc < 0.25 ? pink[2] : pink[0], pink[1], rnd() * (0.3 + 0.7 * u));
+      setWord(i, lang(), 0.04 + rnd() * 0.014 + p.f * 0.02, p.delay - 1.2 + rnd() * 2.2 + u * 0.6, 2.5 + rnd() * 3.5,
+        deepRose, pink[1], Math.min(1, Math.pow(u, 0.9) * 0.8 + (Math.abs(vv) > 0.82 ? 0.35 : 0) + (pc - 0.5) * 0.2));
+      // у основания слова тусклее, у края лепестка ярче — так видна форма
+      aMisc[i * 4 + 3] = 0.45 + 0.4 * u + (Math.abs(vv) > 0.82 ? 0.3 : 0);
     }
 
     // редкие слова-звёзды вокруг
@@ -844,7 +853,7 @@
           vColor = mix(fly, aColor, e);
           float a = smoothstep(0.0, 0.15, t);
           a *= smoothstep(0.25, 1.2, distance(world, cameraPosition));
-          vAlpha = a * mix(0.95, 0.92, e * orient) * (0.85 + 0.15 * sin(uTime * 2.0 + aMisc.y * 3.0));
+          vAlpha = a * mix(1.0, aMisc.w, e) * mix(0.95, 0.85, e * orient) * (0.85 + 0.15 * sin(uTime * 2.0 + aMisc.y * 3.0));
           gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
         }
       `,
