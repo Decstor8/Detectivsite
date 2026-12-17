@@ -39,10 +39,15 @@
     if (/^[\w-]{11}$/.test(s)) return s;
     try {
       const u = new URL(s);
-      if (u.hostname.includes('youtu.be')) return u.pathname.slice(1, 12) || null;
-      if (u.hostname.includes('youtube.com')) {
-        if (u.searchParams.get('v')) return u.searchParams.get('v');
-        const m = u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);
+      const host = u.hostname.replace(/^(www|m|music)\./, '');
+      if (host === 'youtu.be') {
+        const id = u.pathname.slice(1, 12);
+        return /^[\w-]{11}$/.test(id) ? id : null;
+      }
+      if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+        const v = u.searchParams.get('v');
+        if (v && /^[\w-]{11}$/.test(v.slice(0, 11))) return v.slice(0, 11);
+        const m = u.pathname.match(/\/(embed|shorts|live|v|e)\/([\w-]{11})/);
         if (m) return m[2];
       }
     } catch (e) { /* не ссылка */ }

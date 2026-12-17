@@ -22,6 +22,9 @@
     video: $('#cinemaVideo'),
     external: $('#cinemaExternal'),
     placeholder: $('#cinemaPlaceholder'),
+    loading: $('#cinemaLoading'),
+    loadingText: $('#cinemaLoadingText'),
+    fail: $('#cinemaFail'),
     nowTitle: $('#cinemaNowTitle'),
     hint: $('#cinemaHint'),
     chatList: $('#cinemaChatList'),
@@ -116,7 +119,12 @@
     lib.stop();
     clearInterval(heartbeat);
     heartbeat = null;
+    disarmWatchdog();
+    clearTimeout(videoWatchdog);
+    if (hls) { try { hls.destroy(); } catch (e) { /* */ } hls = null; }
     destroyYt();
+    hideLoading();
+    hideFail();
     current = null;
   }
 
@@ -139,6 +147,12 @@
   function applyRemote(now) {
     const changedSrc = !current || current.kind !== now.kind || current.src !== now.src;
     current = now;
+    if (changedSrc) {
+      hideFail();
+      if (now.kind === 'youtube') showLoading('Загружаем YouTube…');
+      else if (now.kind === 'video') showLoading('Загружаем видео…');
+      else hideLoading();
+    }
 
     el.nowTitle.textContent = now.title || (now.kind === 'youtube' ? 'Ролик YouTube' : now.kind === 'video' ? 'Видео' : now.src || '');
     showMode(now.kind);
@@ -154,6 +168,7 @@
   }
 
   function showMode(kind) {
+    if (kind === 'external') { hideLoading(); hideFail(); }
     el.placeholder.hidden = Boolean(kind);
     el.player.hidden = kind !== 'youtube';
     el.video.hidden = kind !== 'video';
@@ -167,25 +182,61 @@
 
   let ytCreating = false;
 
+  let ytReady = false;
+  let ytWatchdog = null;
+
   async function applyYouTube(now, changedSrc) {
     try {
       if (ytCreating) return;
       if (!ytPlayer) {
         ytCreating = true;
+        ytReady = false;
+        armWatchdog('YouTube не ответил за 15 секунд. Возможно, медленный интернет или YouTube недоступен в этой сети.');
         ytPlayer = await KD.youtube.createPlayer(el.player, now.src, {
-          onReady: () => { ytCreating = false; syncYt(now); fillYtTitle(); },
+          onReady: () => {
+            ytCreating = false;
+            ytReady = true;
+            disarmWatchdog();
+            hideLoading();
+            syncYt(current && current.kind === 'youtube' ? current : now);
+            fillYtTitle();
+          },
           onStateChange: onYtState,
           onError: onYtError
         });
         return;
       }
-      if (changedSrc) { applyingRemote = true; ytPlayer.loadVideoById(now.src); fillYtTitle(); }
+      if (!ytReady) return;
+      if (changedSrc) {
+        applyingRemote = true;
+        ytPlayer.loadVideoById(now.src);
+        fillYtTitle();
+        // у YouTube свой экран загрузки — наш прячем чуть позже
+        setTimeout(hideLoading, 1500);
+      }
       syncYt(now);
     } catch (e) {
       ytCreating = false;
-      el.hint.textContent = KD.errorText(e);
+      disarmWatchdog();
+      destroyYt();
+      showFail(KD.errorText(e) + ' Проверьте интернет и попробуйте ещё раз.', now);
     }
   }
+
+  function armWatchdog(message) {
+    disarmWatchdog();
+    const snap = current;
+    ytWatchdog = setTimeout(() => {
+      if (!current || current !== snap) return;
+      if (current.kind === 'youtube' && !ytReady) {
+        ytCreating = false;
+        destroyYt();
+        showFail(message, current);
+      }
+    }, 15000);
+  }
+
+  function disarmWatchdog() { clearTimeout(ytWatchdog); ytWatchdog = null; }
 
   // Ссылка без названия: берём настоящее название ролика у плеера
   function fillYtTitle() {
@@ -204,21 +255,19 @@
 
   // Некоторые ролики запрещено встраивать — честно предлагаем смотреть по ссылке
   function onYtError(e) {
-    const id = current && current.src;
-    el.hint.replaceChildren();
-    const msg = make('span', null, 'Этот ролик нельзя проиграть встроенным плеером. ');
-    const link = make('a', 'text-link', 'Открыть на YouTube');
-    link.href = 'https://www.youtube.com/watch?v=' + id;
-    link.target = '_blank'; link.rel = 'noopener';
-    const toSync = make('button', 'text-link', 'Смотреть синхронно по ссылке');
-    toSync.type = 'button';
-    toSync.style.marginLeft = '10px';
-    toSync.addEventListener('click', () => broadcast({ kind: 'external', src: 'https://www.youtube.com/watch?v=' + id, title: 'YouTube', state: 'paused', time: 0 }));
-    el.hint.append(msg, link, toSync);
+    const code = e && e.data;
+    hideLoading();
+    const why = code === 101 || code === 150 || code === 152
+      ? 'Автор запретил показывать этот ролик на других сайтах.'
+      : code === 100 ? 'Ролик не найден: его удалили или сделали скрытым.'
+      : code === 2 ? 'Ссылка на ролик повреждена — проверьте её.'
+      : code === 153 ? 'YouTube не принял запрос плеера. Откройте сайт по ссылке github.io, а не файлом.'
+      : 'YouTube не смог проиграть этот ролик здесь.';
+    showFail(why, current);
   }
 
   function syncYt(now) {
-    if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+    if (!ytPlayer || !ytReady || !ytPlayer.getCurrentTime) return;
     applyingRemote = true;
     const target = targetTime(now);
     if (Math.abs(ytPlayer.getCurrentTime() - target) > 1.5) ytPlayer.seekTo(target, true);
@@ -228,6 +277,7 @@
   }
 
   function onYtState(e) {
+    if (e && e.data !== -1) hideLoading();
     if (applyingRemote || !current) return;
     const YT = window.YT;
     if (e.data === YT.PlayerState.PLAYING) broadcast({ state: 'playing', time: ytPlayer.getCurrentTime() });
@@ -237,18 +287,116 @@
   function destroyYt() {
     if (ytPlayer && ytPlayer.destroy) { try { ytPlayer.destroy(); } catch (e) {} }
     ytPlayer = null;
+    ytReady = false;
+    el.player.replaceChildren();
   }
 
   /* ---------- Прямое видео ---------- */
 
+  let hls = null;
+  let videoWatchdog = null;
+
+  function loadHls() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    return new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = 'js/vendor/hls.light.min.js';
+      tag.onload = () => (window.Hls ? resolve(window.Hls) : reject(new Error('hls')));
+      tag.onerror = () => reject(new Error('Не удалось загрузить проигрыватель потокового видео'));
+      document.head.appendChild(tag);
+    });
+  }
+
+  function videoFailText() {
+    return 'Видео по этой ссылке не загружается. Обычно так бывает, когда сайт запрещает показывать своё видео на других сайтах, или ссылка временная и уже устарела.';
+  }
+
+  async function setVideoSource(src) {
+    if (hls) { try { hls.destroy(); } catch (e) { /* */ } hls = null; }
+    clearTimeout(videoWatchdog);
+    const snap = current;
+    videoWatchdog = setTimeout(() => {
+      if (current === snap && current && current.kind === 'video' && el.video.readyState < 2) showFail(videoFailText(), current);
+    }, 15000);
+
+    const isHls = /\.m3u8(\?|#|$)/i.test(src);
+    if (isHls && !el.video.canPlayType('application/vnd.apple.mpegurl')) {
+      try {
+        const Hls = await loadHls();
+        if (!Hls.isSupported()) throw new Error('Этот браузер не умеет потоковое видео');
+        hls = new Hls();
+        hls.on(Hls.Events.ERROR, (ev, data) => {
+          if (data && data.fatal) showFail(videoFailText(), current);
+        });
+        hls.loadSource(src);
+        hls.attachMedia(el.video);
+      } catch (e) {
+        showFail(KD.errorText(e), current);
+      }
+    } else {
+      el.video.src = src;
+    }
+  }
+
+  el.video.addEventListener('loadeddata', () => { clearTimeout(videoWatchdog); hideLoading(); });
+  el.video.addEventListener('error', () => {
+    if (current && current.kind === 'video' && !hls) showFail(videoFailText(), current);
+  });
+
   function applyVideo(now, changedSrc) {
-    if (changedSrc) { el.video.src = now.src; }
+    if (changedSrc) setVideoSource(now.src);
     applyingRemote = true;
     const target = targetTime(now);
-    if (Math.abs(el.video.currentTime - target) > 1.5 && isFinite(target)) el.video.currentTime = target;
+    if (el.video.readyState >= 1 && Math.abs(el.video.currentTime - target) > 1.5 && isFinite(target)) el.video.currentTime = target;
     if (now.state === 'playing') el.video.play().catch(() => {}); else el.video.pause();
     setTimeout(() => { applyingRemote = false; }, 600);
     manageHeartbeat(now);
+  }
+
+  /* ---------- Экран загрузки и ошибки ---------- */
+
+  function showLoading(text) {
+    el.loadingText.textContent = text || 'Загружаем…';
+    el.loading.hidden = false;
+  }
+
+  function hideLoading() { el.loading.hidden = true; }
+
+  function hideFail() { el.fail.hidden = true; el.fail.replaceChildren(); }
+
+  function originalLink(now) {
+    if (!now) return '';
+    return now.kind === 'youtube' ? 'https://www.youtube.com/watch?v=' + now.src : now.src;
+  }
+
+  function showFail(message, now) {
+    hideLoading();
+    clearTimeout(videoWatchdog);
+    el.fail.replaceChildren();
+    const box = make('div', 'fail-card');
+    box.append(make('p', 'fail-title', 'Не получилось показать здесь'), make('p', 'fail-text', message));
+    const row = make('div', 'fail-actions');
+    const link = originalLink(now);
+    if (link) {
+      const sync = make('button', 'btn btn-primary btn-small', 'Смотреть синхронно по ссылке');
+      sync.type = 'button';
+      sync.addEventListener('click', () => broadcast({ kind: 'external', src: link, title: (now && now.title) || hostOf(link), state: 'paused', time: 0 }));
+      const open = make('a', 'btn btn-ghost btn-small', 'Открыть ссылку');
+      open.href = link; open.target = '_blank'; open.rel = 'noopener';
+      row.append(sync, open);
+    }
+    const retry = make('button', 'btn btn-ghost btn-small', 'Попробовать ещё раз');
+    retry.type = 'button';
+    retry.addEventListener('click', () => {
+      const snap = current;
+      current = null;
+      if (snap && snap.kind === 'youtube') destroyYt();
+      if (snap) applyRemote(snap);
+    });
+    row.append(retry);
+    box.append(row);
+    el.fail.append(box);
+    el.fail.hidden = false;
   }
 
   ['play', 'pause', 'seeked'].forEach((ev) => {

@@ -272,6 +272,8 @@
           <div id="cinemaPlayer" class="cinema-player" hidden></div>
           <video id="cinemaVideo" class="cinema-player" playsinline controls hidden></video>
           <div id="cinemaExternal" class="cinema-external" hidden></div>
+          <div id="cinemaLoading" class="screen-loading" hidden><span class="spinner" aria-hidden="true"></span><p id="cinemaLoadingText">Загружаем…</p></div>
+          <div id="cinemaFail" class="screen-fail" role="alert" hidden></div>
         </div>
       </div>
       <div class="now-row">
@@ -559,7 +561,7 @@
         <p class="mid-lead">Эта комната открывается каждую ночь ровно в 00:00 по Бишкеку и ждёт вас до часу ночи.</p>
         <p class="mid-count-label">До полуночи</p>
         <p id="midCountdown" class="mid-count">--:--:--</p>
-        <button type="button" id="midPreview" class="link-btn mid-preview" hidden>Посмотреть заранее — эта кнопка видна только Шерлоку</button>
+        <button type="button" id="midPreview" class="link-btn mid-preview" hidden>Посмотреть заранее — эта кнопка видна только Ватсону</button>
       </div>
 
       <div id="midRoom" class="mid-room" hidden>
@@ -589,6 +591,7 @@
               <button type="button" id="midMute" class="mid-tool" aria-label="Выключить звук">♪</button>
               <button type="button" id="midFull" class="mid-tool" aria-label="Во весь экран">⤢</button>
             </div>
+            <p id="midQuote" class="mid-quote">Любви не нужен перевод —<br>но каждый язык знает, как о ней сказать.</p>
             <p class="mid-legend" aria-hidden="true"><i class="lg-bud"></i>бутон <i class="lg-stem"></i>стебель <i class="lg-bloom"></i>цветение</p>
           </div>
           <p id="midCaption" class="mid-caption"></p>
